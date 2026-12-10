@@ -269,14 +269,15 @@ public final class Pointers implements Handler.Callback
     ptr.flags = pointer_flags_of_kv(value);
     if (value.getKind() == KeyValue.Kind.Slider)
       startSliding(ptr, x, y, dx, dy, value);
-    else if (wasRepeating && !value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
-        && (ptr.flags & FLAG_P_LATCHABLE) == 0)
-    {}
-    else if (value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
-        && (ptr.flags & FLAG_P_LATCHABLE) == 0)
-      stopLongPress(ptr);
-    else
-      restartLongPress(ptr);
+    else if (!(wasRepeating && !value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
+        && (ptr.flags & FLAG_P_LATCHABLE) == 0))
+    {
+      if (value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
+          && (ptr.flags & FLAG_P_LATCHABLE) == 0)
+        stopLongPress(ptr);
+      else
+        restartLongPress(ptr);
+    }
     _handler.onPointerDown(value, true);
   }
 
