@@ -260,18 +260,51 @@ public final class Pointers implements Handler.Callback
     return null;
   }
 
+  private void selectDirectionalKey(Pointer ptr, float x, float y,
+      float dx, float dy, KeyValue value)
+  {
+    stopLongPress(ptr);
+    ptr.value = value;
+    ptr.flags = pointer_flags_of_kv(value);
+    if (value.getKind() == KeyValue.Kind.Slider)
+      startSliding(ptr, x, y, dx, dy, value);
+    else
+      restartLongPress(ptr);
+    _handler.onPointerDown(value, true);
+  }
+
   public void onTouchMove(float x, float y, int pointerId)
   {
     Pointer ptr = getPtr(pointerId);
     if (ptr == null)
       return;
-    if (ptr.hasFlagsAny(FLAG_P_SLIDING))
+
+    if (ptr.sliding != null)
     {
-      ptr.sliding.onTouchMove(ptr, x, y);
-      return;
+      float dx = x - ptr.downX;
+      float dy = y - ptr.downY;
+      float dist = Math.abs(dx) + Math.abs(dy);
+      if (dist >= _config.swipe_dist_px)
+      {
+        double a = Math.atan2(dy, dx) + Math.PI;
+        int direction = ((int)(a * 8 / Math.PI) + 12) % 16;
+        KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
+        if (new_value != null && !new_value.equals(ptr.value))
+        {
+          ptr.sliding = null;
+          ptr.flags &= ~FLAG_P_SLIDING;
+          ptr.gesture.rebase_direction(direction);
+          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
+        }
+      }
+      if (ptr.sliding != null)
+      {
+        ptr.sliding.onTouchMove(ptr, x, y);
+        return;
+      }
     }
 
-    // The position in a IME windows is clampled to view.
+    // The position in a IME windows is clamped to view.
     // For a better up swipe behaviour, set the y position to a negative value when clamped.
     if (y == 0.0) y = -400;
     float dx = x - ptr.downX;
@@ -287,7 +320,6 @@ public final class Pointers implements Handler.Callback
       ptr.gesture.moved_to_center();
       ptr.value = apply_gesture(ptr, ptr.gesture.get_gesture());
       ptr.flags = 0;
-
     }
     else
     { // Pointer is on a quadrant.
@@ -299,20 +331,33 @@ public final class Pointers implements Handler.Callback
       int direction = ((int)(a * 8 / Math.PI) + 12) % 16;
       if (ptr.gesture == null)
       { // Gesture starts
-
         ptr.gesture = new Gesture(direction);
         KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
         if (new_value != null)
-        { // Pointer is swiping into a side key.
-
-          ptr.value = new_value;
-          ptr.flags = pointer_flags_of_kv(new_value);
-          // Start sliding mode
-          if (new_value.getKind() == KeyValue.Kind.Slider)
-            startSliding(ptr, x, y, dx, dy, new_value);
-          _handler.onPointerDown(new_value, true);
+          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
+      }
+      else if (ptr.gesture.get_gesture() == Gesture.Name.Swipe)
+      {
+        KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
+        if (new_value != null && !new_value.equals(ptr.value))
+        {
+          ptr.gesture.rebase_direction(direction);
+          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
         }
-
+        else if (ptr.gesture.changed_direction(direction))
+        { // Gesture changed state
+          if (!ptr.gesture.is_in_progress())
+          { // Gesture ended
+            _handler.onPointerFlagsChanged(true);
+          }
+          else
+          {
+            ptr.value = apply_gesture(ptr, ptr.gesture.get_gesture());
+            restartLongPress(ptr);
+            ptr.flags = 0; // Special behaviors are ignored during a gesture.
+            _handler.onPointerFlagsChanged(true); // Vibrate
+          }
+        }
       }
       else if (ptr.gesture.changed_direction(direction))
       { // Gesture changed state
