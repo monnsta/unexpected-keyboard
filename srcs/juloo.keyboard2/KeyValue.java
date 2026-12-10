@@ -152,6 +152,9 @@ public final class KeyValue implements Comparable<KeyValue>
       The meaning of the value depends on the kind. */
   private final int _code;
 
+  /** Optional display symbol override for key kinds with a structured payload. */
+  private final String _symbol;
+
   public Kind getKind()
   {
     return Kind.values()[(_code & KIND_BITS) >>> KIND_OFFSET];
@@ -171,7 +174,7 @@ public final class KeyValue implements Comparable<KeyValue>
       When [getKind() == Kind.String], also the string to send. */
   public String getString()
   {
-    return _payload.toString();
+    return (_symbol == null) ? _payload.toString() : _symbol;
   }
 
   /** Defined only when [getKind() == Kind.Char]. */
@@ -261,7 +264,7 @@ public final class KeyValue implements Comparable<KeyValue>
 
   public KeyValue withFlags(int f)
   {
-    return new KeyValue(_payload, _code, _code, f);
+    return new KeyValue(_payload, _code, _code, f, _symbol);
   }
 
   public KeyValue withSymbol(String symbol)
@@ -281,6 +284,8 @@ public final class KeyValue implements Comparable<KeyValue>
         if (symbol.length() > 1)
           flags |= FLAG_SMALLER_FONT;
         return new KeyValue(symbol, _code, _code, flags);
+      case Slider:
+        return new KeyValue(_payload, _code, _code, flags, symbol);
       case Macro:
         return makeMacro(symbol, getMacro(), flags);
       default:
@@ -306,7 +311,10 @@ public final class KeyValue implements Comparable<KeyValue>
       return d;
     // Calls [compareTo] assuming that if [_code] matches, then [_payload] are
     // of the same class.
-    return _payload.compareTo(snd._payload);
+    d = _payload.compareTo(snd._payload);
+    if (d != 0)
+      return d;
+    return getString().compareTo(snd.getString());
   }
 
   /** Type-safe alternative to [equals]. */
@@ -314,13 +322,14 @@ public final class KeyValue implements Comparable<KeyValue>
   {
     if (snd == null)
       return false;
-    return _code == snd._code && _payload.compareTo(snd._payload) == 0;
+    return _code == snd._code && _payload.compareTo(snd._payload) == 0
+        && getString().equals(snd.getString());
   }
 
   @Override
   public int hashCode()
   {
-    return _payload.hashCode() + _code;
+    return _payload.hashCode() + _code + getString().hashCode();
   }
 
   public String toString()
@@ -334,10 +343,16 @@ public final class KeyValue implements Comparable<KeyValue>
 
   private KeyValue(Comparable p, int kind, int value, int flags)
   {
+    this(p, kind, value, flags, null);
+  }
+
+  private KeyValue(Comparable p, int kind, int value, int flags, String symbol)
+  {
     if (p == null)
       throw new NullPointerException("KeyValue payload cannot be null");
     _payload = p;
     _code = (kind & KIND_BITS) | (flags & FLAGS_BITS) | (value & VALUE_BITS);
+    _symbol = symbol;
   }
 
   public KeyValue(Comparable p, Kind k, int v, int f)
