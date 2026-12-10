@@ -80,8 +80,8 @@ public final class Gesture
   /** Restart swipe-direction tracking after selecting another side key. */
   public void rebase_direction(int direction)
   {
-    if (state == State.Swiped)
-      current_dir = direction;
+    current_dir = direction;
+    state = State.Swiped;
   }
 
   /** The pointer changed direction. Return [true] if the gesture changed
