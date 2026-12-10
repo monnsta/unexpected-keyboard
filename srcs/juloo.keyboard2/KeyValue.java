@@ -285,6 +285,8 @@ public final class KeyValue implements Comparable<KeyValue>
           flags |= FLAG_SMALLER_FONT;
         return new KeyValue(symbol, _code, _code, flags);
       case Slider:
+        if (symbol.length() > 1)
+          flags |= FLAG_SMALLER_FONT;
         return new KeyValue(_payload, _code, _code, flags, symbol);
       case Macro:
         return makeMacro(symbol, getMacro(), flags);
