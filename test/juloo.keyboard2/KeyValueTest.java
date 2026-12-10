@@ -34,6 +34,7 @@ public class KeyValueTest
     assertEquals(slider.getSliderRepeat(), hidden.getSliderRepeat());
     assertEquals(" ", hidden.getString());
     assertFalse(slider.sameKey(hidden));
+    assertFalse(slider.sameKey(hidden.withFlags(slider.getFlags())));
 
     KeyValue flagged = hidden.withFlags(hidden.getFlags());
     assertEquals(KeyValue.Kind.Slider, flagged.getKind());
