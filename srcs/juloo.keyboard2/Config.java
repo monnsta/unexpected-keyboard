@@ -67,8 +67,7 @@ public final class Config
   public int keyActivatedOpacity; // 0 - 255
   public boolean double_tap_lock_shift;
   public float characterSize; // Ratio
-  public int theme; // Values are R.style.*
-  public String customTheme;
+  public String themePack;
   public boolean autocapitalisation;
   public KeyValue change_method_key_replacement;
   public NumberLayout selected_number_layout;
@@ -191,8 +190,9 @@ public final class Config
     characterSize =
       _prefs.getFloat("character_size", 1.15f)
       * characterSizeScale;
-    theme = getThemeId(res, _prefs.getString("theme", ""));
-    customTheme = _prefs.getString("custom_theme", "");
+    themePack = _prefs.getString("theme_pack", "default");
+    if (themePack == null || themePack.isEmpty())
+      themePack = "default";
     autocapitalisation = _prefs.getBoolean("autocapitalisation", true);
     change_method_key_replacement = get_change_method_key_replacement(_prefs);
     extra_keys_param = ExtraKeysPreference.get_extra_keys(_prefs);
@@ -259,40 +259,6 @@ public final class Config
     return get_dip_pref(dm, pref_base_name + suffix, def);
   }
 
-  private int getThemeId(Resources res, String theme_name)
-  {
-    int night_mode = res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-    switch (theme_name)
-    {
-      case "light": return R.style.Light;
-      case "black": return R.style.Black;
-      case "altblack": return R.style.AltBlack;
-      case "dark": return R.style.Dark;
-      case "white": return R.style.White;
-      case "epaper": return R.style.ePaper;
-      case "desert": return R.style.Desert;
-      case "jungle": return R.style.Jungle;
-      case "monetlight": return R.style.MonetLight;
-      case "monetdark": return R.style.MonetDark;
-      case "monet":
-        if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
-          return R.style.MonetLight;
-        return R.style.MonetDark;
-      case "rosepine": return R.style.RosePine;
-      case "everforestlight": return R.style.EverforestLight;
-      case "cobalt": return R.style.Cobalt;
-      case "pine": return R.style.Pine;
-      case "epaperblack": return R.style.ePaperBlack;
-      case "dracula": return R.style.Dracula;
-      case "gradientpurplepink": return R.style.GradientPurplePink;
-      default:
-      case "system":
-        if ((night_mode & Configuration.UI_MODE_NIGHT_NO) != 0)
-          return R.style.Light;
-        return R.style.Dark;
-    }
-  }
-
   private static KeyValue get_change_method_key_replacement(SharedPreferences prefs)
   {
     switch (prefs.getString("change_method_key_replacement", "prev"))
@@ -344,7 +310,37 @@ public final class Config
 
   /** Config migrations. */
 
-  private static int CONFIG_VERSION = 4;
+  private static int CONFIG_VERSION = 5;
+
+  private static String legacyThemePack(String theme)
+  {
+    if (theme == null || theme.isEmpty() || theme.equals("system"))
+      return "default";
+    switch (theme)
+    {
+      case "dark":
+      case "light":
+      case "black":
+      case "altblack":
+      case "white":
+      case "epaper":
+      case "desert":
+      case "jungle":
+      case "monet":
+      case "monetlight":
+      case "monetdark":
+      case "rosepine":
+      case "everforestlight":
+      case "cobalt":
+      case "pine":
+      case "epaperblack":
+      case "dracula":
+      case "gradientpurplepink":
+        return theme;
+      default:
+        return "default";
+    }
+  }
 
   public static void migrate(SharedPreferences prefs)
   {
@@ -354,6 +350,16 @@ public final class Config
       return;
     SharedPreferences.Editor e = prefs.edit();
     e.putInt("version", CONFIG_VERSION);
+    String themePack = prefs.getString("theme_pack", "");
+    if (themePack == null || themePack.isEmpty())
+    {
+      String importedTheme = prefs.getString("custom_theme", "");
+      themePack = importedTheme == null || importedTheme.isEmpty()
+          ? legacyThemePack(prefs.getString("theme", "system")) : importedTheme;
+    }
+    e.putString("theme_pack", themePack);
+    e.remove("theme");
+    e.remove("custom_theme");
     // Migrations might run on an empty [prefs] for new installs, in this case
     // they set the default values of complex options.
     switch (saved_version)

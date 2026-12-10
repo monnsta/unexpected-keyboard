@@ -57,12 +57,17 @@ public class Theme
 
   public final int colorNavBar;
   public final boolean isLightNavBar;
+  public final int emojiButtonBackgroundColor;
+  public final int emojiButtonTextColor;
+  public final int emojiGridTextColor;
+  public final int clipboardDividerColor;
+  public final int clipboardDividerHeight;
 
   public Theme(Context context, AttributeSet attrs)
   {
     getKeyFont(context); // _key_font will be accessed
     Config config = Config.globalConfig();
-    customPack = config == null ? null : ThemePack.load(context, config.customTheme);
+    customPack = config == null ? null : ThemePack.load(context, config.themePack);
     labelFont = customPack == null ? null : customPack.labelFont;
     subLabelFont = customPack == null ? null : customPack.subLabelFont;
     specialFont = customPack == null ? null : customPack.specialFont;
@@ -118,12 +123,16 @@ public class Theme
     subLabelColor = customPack != null && customPack.subLabelColor != null
         ? customPack.subLabelColor
         : s.getColor(R.styleable.keyboard_colorSubLabel, 0);
+    float secondaryDimming = customPack != null && customPack.secondaryDimming != null
+        ? customPack.secondaryDimming
+        : s.getFloat(R.styleable.keyboard_secondaryDimming, 0.25f);
+    float greyedDimming = customPack != null && customPack.greyedDimming != null
+        ? customPack.greyedDimming
+        : s.getFloat(R.styleable.keyboard_greyedDimming, 0.5f);
     secondaryLabelColor = customPack != null && customPack.secondaryLabelColor != null
-        ? customPack.secondaryLabelColor
-        : adjustLight(labelColor, s.getFloat(R.styleable.keyboard_secondaryDimming, 0.25f));
+        ? customPack.secondaryLabelColor : adjustLight(labelColor, secondaryDimming);
     greyedLabelColor = customPack != null && customPack.greyedLabelColor != null
-        ? customPack.greyedLabelColor
-        : adjustLight(labelColor, s.getFloat(R.styleable.keyboard_greyedDimming, 0.5f));
+        ? customPack.greyedLabelColor : adjustLight(labelColor, greyedDimming);
     float density = context.getResources().getDisplayMetrics().density;
     keyBorderRadius = customPack != null && customPack.borderRadiusDp != null
         ? customPack.borderRadiusDp * density
@@ -159,6 +168,21 @@ public class Theme
     colorSuggestionsSecondaryLabel =
         customPack != null && customPack.suggestionsSecondaryLabelColor != null
         ? customPack.suggestionsSecondaryLabelColor : subLabelColor;
+    emojiButtonBackgroundColor = customPack != null && customPack.emojiButtonBackground != null
+        ? customPack.emojiButtonBackground
+        : s.getColor(R.styleable.keyboard_emoji_button_bg, colorKeyActivated);
+    emojiButtonTextColor = customPack != null && customPack.emojiButtonText != null
+        ? customPack.emojiButtonText
+        : s.getColor(R.styleable.keyboard_emoji_key_text, labelColor);
+    emojiGridTextColor = customPack != null && customPack.emojiGridText != null
+        ? customPack.emojiGridText
+        : s.getColor(R.styleable.keyboard_emoji_color, labelColor);
+    clipboardDividerColor = customPack != null && customPack.clipboardDividerColor != null
+        ? customPack.clipboardDividerColor
+        : s.getColor(R.styleable.keyboard_clipboard_divider_color, colorKey);
+    clipboardDividerHeight = customPack != null && customPack.clipboardDividerHeightDp != null
+        ? Math.round(customPack.clipboardDividerHeightDp * density)
+        : Math.round(s.getDimension(R.styleable.keyboard_clipboard_divider_height, 0));
     s.recycle();
   }
 

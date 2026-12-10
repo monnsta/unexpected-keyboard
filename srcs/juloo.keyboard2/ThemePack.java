@@ -7,6 +7,9 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.util.Log;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.BufferedInputStream;
@@ -65,13 +68,22 @@ public final class ThemePack
   public final Integer suggestionsSecondaryLabelColor;
   public final Integer keyGradientStart;
   public final Integer keyGradientEnd;
+  public final Integer emojiButtonBackground;
+  public final Integer emojiButtonText;
+  public final Integer emojiGridText;
+  public final Integer clipboardDividerColor;
 
   public final Float borderRadiusDp;
   public final Float borderWidthDp;
   public final Float pressedBorderWidthDp;
   public final Float actionBorderWidthDp;
   public final Float spacebarBorderWidthDp;
+  public final Float clipboardDividerHeightDp;
+  public final Float secondaryDimming;
+  public final Float greyedDimming;
   public final Boolean lightNavigationBar;
+
+  private static boolean bundledThemesReady;
 
   public final Typeface labelFont;
   public final Typeface subLabelFont;
@@ -86,66 +98,201 @@ public final class ThemePack
     public final String id;
     public final String name;
     public final String description;
+    public final boolean builtIn;
 
-    Info(String id, String name, String description)
+    Info(String id, String name, String description, boolean builtIn)
     {
       this.id = id;
       this.name = name;
       this.description = description;
+      this.builtIn = builtIn;
     }
   }
 
-  private ThemePack(Context context, File directory, JSONObject manifest)
+  private ThemePack(Context context, File directory, JSONObject manifest, ThemePack fallback)
   {
     id = manifest.optString("id");
     name = manifest.optString("name");
     description = manifest.optString("description", "");
 
-    JSONObject colors = manifest.optJSONObject("colors");
-    JSONObject shape = manifest.optJSONObject("shape");
+    JSONObject variant = activeVariant(context, manifest);
+    JSONObject colors = mergeObjects(manifest.optJSONObject("colors"),
+        variant == null ? null : variant.optJSONObject("colors"));
+    JSONObject shape = mergeObjects(manifest.optJSONObject("shape"),
+        variant == null ? null : variant.optJSONObject("shape"));
+    JSONObject text = mergeObjects(manifest.optJSONObject("text"),
+        variant == null ? null : variant.optJSONObject("text"));
+    applySystemPalette(context, manifest.optString("systemPalette", ""), colors);
+
+    keyboardBackground = or(color(colors, "keyboardBackground"), fallback == null ? null : fallback.keyboardBackground);
+    keyboardGradientStart = or(color(colors, "keyboardGradientStart"), fallback == null ? null : fallback.keyboardGradientStart);
+    keyboardGradientEnd = or(color(colors, "keyboardGradientEnd"), fallback == null ? null : fallback.keyboardGradientEnd);
+    keyBackgroundColor = or(color(colors, "keyBackground"), fallback == null ? null : fallback.keyBackgroundColor);
+    keyPressedBackground = or(color(colors, "keyPressedBackground"), fallback == null ? null : fallback.keyPressedBackground);
+    actionKeyBackground = or(color(colors, "actionKeyBackground"), fallback == null ? null : fallback.actionKeyBackground);
+    spacebarBackground = or(color(colors, "spacebarBackground"), fallback == null ? null : fallback.spacebarBackground);
+    labelColor = or(color(colors, "label"), fallback == null ? null : fallback.labelColor);
+    pressedLabelColor = or(color(colors, "pressedLabel"), fallback == null ? null : fallback.pressedLabelColor);
+    activatedLabelColor = or(color(colors, "activatedLabel"), fallback == null ? null : fallback.activatedLabelColor);
+    lockedLabelColor = or(color(colors, "lockedLabel"), fallback == null ? null : fallback.lockedLabelColor);
+    subLabelColor = or(color(colors, "subLabel"), fallback == null ? null : fallback.subLabelColor);
+    secondaryLabelColor = or(color(colors, "secondaryLabel"), fallback == null ? null : fallback.secondaryLabelColor);
+    greyedLabelColor = or(color(colors, "greyedLabel"), fallback == null ? null : fallback.greyedLabelColor);
+    borderLeftColor = or(color(colors, "borderLeft"), fallback == null ? null : fallback.borderLeftColor);
+    borderTopColor = or(color(colors, "borderTop"), fallback == null ? null : fallback.borderTopColor);
+    borderRightColor = or(color(colors, "borderRight"), fallback == null ? null : fallback.borderRightColor);
+    borderBottomColor = or(color(colors, "borderBottom"), fallback == null ? null : fallback.borderBottomColor);
+    navigationBarColor = or(color(colors, "navigationBar"), fallback == null ? null : fallback.navigationBarColor);
+    suggestionsBackground = or(color(colors, "suggestionsBackground"), fallback == null ? null : fallback.suggestionsBackground);
+    suggestionsLabelColor = or(color(colors, "suggestionsLabel"), fallback == null ? null : fallback.suggestionsLabelColor);
+    suggestionsSecondaryLabelColor = or(color(colors, "suggestionsSecondaryLabel"), fallback == null ? null : fallback.suggestionsSecondaryLabelColor);
+    keyGradientStart = or(color(colors, "keyGradientStart"), fallback == null ? null : fallback.keyGradientStart);
+    keyGradientEnd = or(color(colors, "keyGradientEnd"), fallback == null ? null : fallback.keyGradientEnd);
+    emojiButtonBackground = or(color(colors, "emojiButtonBackground"), fallback == null ? null : fallback.emojiButtonBackground);
+    emojiButtonText = or(color(colors, "emojiButtonText"), fallback == null ? null : fallback.emojiButtonText);
+    emojiGridText = or(color(colors, "emojiGridText"), fallback == null ? null : fallback.emojiGridText);
+    clipboardDividerColor = or(color(colors, "clipboardDivider"), fallback == null ? null : fallback.clipboardDividerColor);
+
+    borderRadiusDp = or(number(shape, "borderRadiusDp"), fallback == null ? null : fallback.borderRadiusDp);
+    borderWidthDp = or(number(shape, "borderWidthDp"), fallback == null ? null : fallback.borderWidthDp);
+    pressedBorderWidthDp = or(number(shape, "pressedBorderWidthDp"), fallback == null ? null : fallback.pressedBorderWidthDp);
+    actionBorderWidthDp = or(number(shape, "actionBorderWidthDp"), fallback == null ? null : fallback.actionBorderWidthDp);
+    spacebarBorderWidthDp = or(number(shape, "spacebarBorderWidthDp"), fallback == null ? null : fallback.spacebarBorderWidthDp);
+    clipboardDividerHeightDp = or(number(shape, "clipboardDividerHeightDp"), fallback == null ? null : fallback.clipboardDividerHeightDp);
+    secondaryDimming = or(number(text, "secondaryDimming"), fallback == null ? null : fallback.secondaryDimming);
+    greyedDimming = or(number(text, "greyedDimming"), fallback == null ? null : fallback.greyedDimming);
+
+    Boolean light = null;
+    if (variant != null && variant.has("lightNavigationBar"))
+      light = Boolean.valueOf(variant.optBoolean("lightNavigationBar"));
+    else if (manifest.has("lightNavigationBar"))
+      light = Boolean.valueOf(manifest.optBoolean("lightNavigationBar"));
+    lightNavigationBar = light != null ? light : (fallback == null ? null : fallback.lightNavigationBar);
+
     JSONObject fonts = manifest.optJSONObject("fonts");
     JSONObject images = manifest.optJSONObject("images");
+    labelFont = or(loadFont(directory, fonts, "label"), fallback == null ? null : fallback.labelFont);
+    subLabelFont = or(loadFont(directory, fonts, "sublabel"), fallback == null ? null : fallback.subLabelFont);
+    specialFont = or(loadFont(directory, fonts, "special"), fallback == null ? null : fallback.specialFont);
+    iconFont = or(loadFont(directory, fonts, "icons"), fallback == null ? null : fallback.iconFont);
+    keyboardBackgroundImage = or(loadImage(directory, images, "keyboardBackground"), fallback == null ? null : fallback.keyboardBackgroundImage);
+    keyBackgroundImage = or(loadImage(directory, images, "keyBackground"), fallback == null ? null : fallback.keyBackgroundImage);
+    icons = mergeIcons(fallback == null ? null : fallback.icons,
+        readIcons(manifest.optJSONObject("icons")));
+  }
 
-    keyboardBackground = color(colors, "keyboardBackground");
-    keyboardGradientStart = color(colors, "keyboardGradientStart");
-    keyboardGradientEnd = color(colors, "keyboardGradientEnd");
-    keyBackgroundColor = color(colors, "keyBackground");
-    keyPressedBackground = color(colors, "keyPressedBackground");
-    actionKeyBackground = color(colors, "actionKeyBackground");
-    spacebarBackground = color(colors, "spacebarBackground");
-    labelColor = color(colors, "label");
-    pressedLabelColor = color(colors, "pressedLabel");
-    activatedLabelColor = color(colors, "activatedLabel");
-    lockedLabelColor = color(colors, "lockedLabel");
-    subLabelColor = color(colors, "subLabel");
-    secondaryLabelColor = color(colors, "secondaryLabel");
-    greyedLabelColor = color(colors, "greyedLabel");
-    borderLeftColor = color(colors, "borderLeft");
-    borderTopColor = color(colors, "borderTop");
-    borderRightColor = color(colors, "borderRight");
-    borderBottomColor = color(colors, "borderBottom");
-    navigationBarColor = color(colors, "navigationBar");
-    suggestionsBackground = color(colors, "suggestionsBackground");
-    suggestionsLabelColor = color(colors, "suggestionsLabel");
-    suggestionsSecondaryLabelColor = color(colors, "suggestionsSecondaryLabel");
-    keyGradientStart = color(colors, "keyGradientStart");
-    keyGradientEnd = color(colors, "keyGradientEnd");
+  private static Integer or(Integer value, Integer fallback)
+  {
+    return value == null ? fallback : value;
+  }
 
-    borderRadiusDp = number(shape, "borderRadiusDp");
-    borderWidthDp = number(shape, "borderWidthDp");
-    pressedBorderWidthDp = number(shape, "pressedBorderWidthDp");
-    actionBorderWidthDp = number(shape, "actionBorderWidthDp");
-    spacebarBorderWidthDp = number(shape, "spacebarBorderWidthDp");
-    lightNavigationBar = manifest.has("lightNavigationBar")
-        ? Boolean.valueOf(manifest.optBoolean("lightNavigationBar")) : null;
+  private static Float or(Float value, Float fallback)
+  {
+    return value == null ? fallback : value;
+  }
 
-    labelFont = loadFont(directory, fonts, "label");
-    subLabelFont = loadFont(directory, fonts, "sublabel");
-    specialFont = loadFont(directory, fonts, "special");
-    iconFont = loadFont(directory, fonts, "icons");
-    keyboardBackgroundImage = loadImage(directory, images, "keyboardBackground");
-    keyBackgroundImage = loadImage(directory, images, "keyBackground");
-    icons = readIcons(manifest.optJSONObject("icons"));
+  private static Typeface or(Typeface value, Typeface fallback)
+  {
+    return value == null ? fallback : value;
+  }
+
+  private static Bitmap or(Bitmap value, Bitmap fallback)
+  {
+    return value == null ? fallback : value;
+  }
+
+  private static JSONObject activeVariant(Context context, JSONObject manifest)
+  {
+    JSONObject variants = manifest.optJSONObject("variants");
+    if (variants == null)
+      return null;
+    int nightMode = context.getResources().getConfiguration().uiMode
+        & Configuration.UI_MODE_NIGHT_MASK;
+    String mode = nightMode == Configuration.UI_MODE_NIGHT_NO ? "light" : "dark";
+    return variants.optJSONObject(mode);
+  }
+
+  private static JSONObject mergeObjects(JSONObject base, JSONObject override)
+  {
+    JSONObject result = new JSONObject();
+    copyObject(base, result);
+    copyObject(override, result);
+    return result;
+  }
+
+  private static void copyObject(JSONObject source, JSONObject destination)
+  {
+    if (source == null)
+      return;
+    Iterator<String> keys = source.keys();
+    while (keys.hasNext())
+    {
+      String key = keys.next();
+      try { destination.put(key, source.get(key)); }
+      catch (JSONException _e) {}
+    }
+  }
+
+  private static Map<String, String> mergeIcons(Map<String, String> base,
+      Map<String, String> override)
+  {
+    Map<String, String> result = new HashMap<String, String>();
+    if (base != null)
+      result.putAll(base);
+    if (override != null)
+      result.putAll(override);
+    return result;
+  }
+
+  private static void applySystemPalette(Context context, String palette, JSONObject colors)
+  {
+    if (palette.isEmpty())
+      return;
+    int nightMode = context.getResources().getConfiguration().uiMode
+        & Configuration.UI_MODE_NIGHT_MASK;
+    boolean dark = palette.equals("monet-dark")
+        || (palette.equals("monet") && nightMode != Configuration.UI_MODE_NIGHT_NO);
+    if (!palette.equals("monet") && !palette.equals("monet-light")
+        && !palette.equals("monet-dark"))
+      return;
+    if (palette.equals("monet-light"))
+      dark = false;
+
+    Resources resources = context.getResources();
+    putResourceColor(resources, colors, "keyboardBackground",
+        dark ? R.color.system_neutral1_900 : R.color.system_neutral1_100);
+    putResourceColor(resources, colors, "keyBackground",
+        dark ? R.color.system_neutral1_800 : R.color.system_neutral1_50);
+    putResourceColor(resources, colors, "keyPressedBackground",
+        dark ? R.color.system_neutral1_900 : R.color.system_neutral1_100);
+    putResourceColor(resources, colors, "actionKeyBackground",
+        dark ? R.color.system_neutral1_700 : R.color.system_neutral1_200);
+    putResourceColor(resources, colors, "spacebarBackground",
+        dark ? R.color.system_neutral1_800 : R.color.system_neutral1_200);
+    putResourceColor(resources, colors, "label",
+        dark ? R.color.system_neutral1_0 : R.color.system_neutral1_800);
+    putResourceColor(resources, colors, "activatedLabel", R.color.system_accent1_400);
+    putResourceColor(resources, colors, "lockedLabel", R.color.system_accent1_600);
+    putResourceColor(resources, colors, "subLabel",
+        dark ? R.color.system_neutral1_400 : R.color.system_neutral1_500);
+    putResourceColor(resources, colors, "emojiButtonBackground",
+        dark ? R.color.system_neutral1_900 : R.color.system_neutral1_100);
+    putResourceColor(resources, colors, "emojiButtonText",
+        dark ? R.color.system_neutral1_0 : R.color.system_neutral1_800);
+    putResourceColor(resources, colors, "emojiGridText",
+        dark ? R.color.system_neutral1_900 : R.color.system_neutral1_100);
+    putResourceColor(resources, colors, "clipboardDivider",
+        dark ? R.color.system_neutral1_800 : R.color.system_neutral1_50);
+  }
+
+  private static void putResourceColor(Resources resources, JSONObject colors,
+      String key, int resourceId)
+  {
+    try
+    {
+      colors.put(key, String.format(Locale.ROOT, "#%08X", resources.getColor(resourceId)));
+    }
+    catch (Exception _e) {}
   }
 
   public static File getThemesDirectory(Context context)
@@ -163,6 +310,18 @@ public final class ThemePack
 
   public static ThemePack load(Context context, String id)
   {
+    ensureBundledThemes(context);
+    ThemePack fallback = loadOne(context, "default", null);
+    if (fallback == null)
+      return null;
+    if (id == null || id.isEmpty() || id.equals("default"))
+      return fallback;
+    ThemePack selected = loadOne(context, id, fallback);
+    return selected == null ? fallback : selected;
+  }
+
+  private static ThemePack loadOne(Context context, String id, ThemePack fallback)
+  {
     if (!isValidId(id))
       return null;
     try
@@ -171,7 +330,7 @@ public final class ThemePack
       JSONObject manifest = readManifest(new File(directory, "theme.json"));
       if (!id.equals(manifest.optString("id")))
         return null;
-      return new ThemePack(context, directory, manifest);
+      return new ThemePack(context, directory, manifest, fallback);
     }
     catch (Exception e)
     {
@@ -181,6 +340,7 @@ public final class ThemePack
 
   public static List<Info> list(Context context)
   {
+    ensureBundledThemes(context);
     File directory = getThemesDirectory(context);
     File[] children = directory.listFiles();
     if (children == null)
@@ -196,7 +356,8 @@ public final class ThemePack
         String id = manifest.optString("id");
         String name = manifest.optString("name");
         if (child.getName().equals(id) && !name.trim().isEmpty())
-          result.add(new Info(id, name, manifest.optString("description", "")));
+          result.add(new Info(id, name, manifest.optString("description", ""),
+              isBundled(context, id)));
       }
       catch (Exception _e) {}
     }
@@ -205,6 +366,10 @@ public final class ThemePack
           @Override
           public int compare(Info a, Info b)
           {
+            if (a.id.equals("default"))
+              return b.id.equals("default") ? 0 : -1;
+            if (b.id.equals("default"))
+              return 1;
             return a.name.compareToIgnoreCase(b.name);
           }
         });
@@ -214,6 +379,7 @@ public final class ThemePack
   public static Info importFromUri(Context context, Uri uri, String displayName)
       throws IOException, JSONException
   {
+    ensureBundledThemes(context);
     File base = getThemesDirectory(context);
     if (!base.exists() && !base.mkdirs())
       throw new IOException("Can't create the themes directory");
@@ -265,7 +431,7 @@ public final class ThemePack
       if (!staging.renameTo(destination))
         throw new IOException("Couldn't install the theme pack");
       imported = true;
-      return new Info(id, manifest.getString("name"), manifest.optString("description", ""));
+      return new Info(id, manifest.getString("name"), manifest.optString("description", ""), false);
     }
     finally
     {
@@ -277,6 +443,7 @@ public final class ThemePack
   public static void exportToUri(Context context, String id, Uri uri)
       throws IOException
   {
+    ensureBundledThemes(context);
     if (!isValidId(id))
       throw new IOException("No custom theme is selected");
     File directory = new File(getThemesDirectory(context), id);
@@ -297,11 +464,79 @@ public final class ThemePack
 
   public static void delete(Context context, String id) throws IOException
   {
+    ensureBundledThemes(context);
     if (!isValidId(id))
       throw new IOException("No custom theme is selected");
+    if (isBundled(context, id))
+      throw new IOException("Built-in theme packs cannot be removed");
     File directory = new File(getThemesDirectory(context), id);
     if (directory.exists() && !deleteRecursively(directory))
       throw new IOException("Couldn't remove the selected theme");
+  }
+
+  public static boolean isBundled(Context context, String id)
+  {
+    if (id == null || id.isEmpty())
+      return false;
+    try
+    {
+      String[] bundled = context.getAssets().list("themes");
+      if (bundled == null)
+        return false;
+      for (String name : bundled)
+        if (id.equals(name))
+          return true;
+    }
+    catch (IOException _e) {}
+    return false;
+  }
+
+  private static synchronized void ensureBundledThemes(Context context)
+  {
+    if (bundledThemesReady)
+      return;
+    try
+    {
+      File root = getThemesDirectory(context);
+      if (!root.exists() && !root.mkdirs())
+        throw new IOException("Can't create the themes directory");
+      String[] bundled = context.getAssets().list("themes");
+      if (bundled == null)
+        return;
+      for (String id : bundled)
+        if (isValidId(id))
+          copyAssetTree(context, "themes/" + id, new File(root, id));
+      bundledThemesReady = true;
+    }
+    catch (IOException e)
+    {
+      Log.e("ThemePack", "Couldn't install bundled themes", e);
+    }
+  }
+
+  private static void copyAssetTree(Context context, String assetPath, File destination)
+      throws IOException
+  {
+    String[] children = context.getAssets().list(assetPath);
+    if (children == null || children.length == 0)
+    {
+      File parent = destination.getParentFile();
+      if (!parent.exists() && !parent.mkdirs())
+        throw new IOException("Couldn't create bundled theme directory");
+      InputStream input = context.getAssets().open(assetPath);
+      try
+      {
+        FileOutputStream output = new FileOutputStream(destination);
+        try { copyLimited(input, output, MAX_ENTRY_BYTES); }
+        finally { output.close(); }
+      }
+      finally { input.close(); }
+      return;
+    }
+    if (!destination.exists() && !destination.mkdirs())
+      throw new IOException("Couldn't create bundled theme directory");
+    for (String child : children)
+      copyAssetTree(context, assetPath + "/" + child, new File(destination, child));
   }
 
   public static boolean isValidId(String id)
@@ -389,35 +624,26 @@ public final class ThemePack
     if (description.length() > 500)
       throw new IOException("Theme description is too long");
 
-    JSONObject colors = manifest.optJSONObject("colors");
-    if (colors != null)
+    validateColors(manifest.optJSONObject("colors"));
+    validateShape(manifest.optJSONObject("shape"));
+    validateText(manifest.optJSONObject("text"));
+    JSONObject variants = manifest.optJSONObject("variants");
+    if (variants != null)
     {
-      Iterator<String> keys = colors.keys();
-      while (keys.hasNext())
+      for (String mode : new String[]{"light", "dark"})
       {
-        String key = keys.next();
-        if (colors.isNull(key))
+        JSONObject variant = variants.optJSONObject(mode);
+        if (variant == null)
           continue;
-        try { Color.parseColor(colors.getString(key)); }
-        catch (Exception e) { throw new IOException("Invalid color for '" + key + "'"); }
+        validateColors(variant.optJSONObject("colors"));
+        validateShape(variant.optJSONObject("shape"));
+        validateText(variant.optJSONObject("text"));
       }
     }
-
-    JSONObject shape = manifest.optJSONObject("shape");
-    if (shape != null)
-    {
-      String[] keys = {"borderRadiusDp", "borderWidthDp", "pressedBorderWidthDp",
-        "actionBorderWidthDp", "spacebarBorderWidthDp"};
-      for (String key : keys)
-      {
-        if (!shape.has(key))
-          continue;
-        double value = shape.optDouble(key, -1);
-        if (Double.isNaN(value) || Double.isInfinite(value)
-            || value < 0 || value > 32)
-          throw new IOException("Invalid shape value for '" + key + "'");
-      }
-    }
+    String palette = manifest.optString("systemPalette", "");
+    if (!palette.isEmpty() && !palette.equals("monet")
+        && !palette.equals("monet-light") && !palette.equals("monet-dark"))
+      throw new IOException("Unsupported system palette: " + palette);
 
     JSONObject fonts = manifest.optJSONObject("fonts");
     validateAsset(directory, fonts, "label", ".ttf", ".otf");
@@ -441,6 +667,54 @@ public final class ThemePack
         if (key.length() > 64 || glyph.length() == 0 || glyph.length() > 16)
           throw new IOException("Invalid icon mapping for '" + key + "'");
       }
+    }
+  }
+
+  private static void validateColors(JSONObject colors) throws IOException
+  {
+    if (colors == null)
+      return;
+    Iterator<String> keys = colors.keys();
+    while (keys.hasNext())
+    {
+      String key = keys.next();
+      if (colors.isNull(key))
+        continue;
+      try { Color.parseColor(colors.getString(key)); }
+      catch (Exception e) { throw new IOException("Invalid color for '" + key + "'"); }
+    }
+  }
+
+  private static void validateShape(JSONObject shape) throws IOException
+  {
+    if (shape == null)
+      return;
+    String[] keys = {"borderRadiusDp", "borderWidthDp", "pressedBorderWidthDp",
+      "actionBorderWidthDp", "spacebarBorderWidthDp", "clipboardDividerHeightDp"};
+    for (String key : keys)
+    {
+      if (!shape.has(key))
+        continue;
+      double value = shape.optDouble(key, -1);
+      if (Double.isNaN(value) || Double.isInfinite(value)
+          || value < 0 || value > 32)
+        throw new IOException("Invalid shape value for '" + key + "'");
+    }
+  }
+
+  private static void validateText(JSONObject text) throws IOException
+  {
+    if (text == null)
+      return;
+    String[] keys = {"secondaryDimming", "greyedDimming"};
+    for (String key : keys)
+    {
+      if (!text.has(key))
+        continue;
+      double value = text.optDouble(key, Double.NaN);
+      if (Double.isNaN(value) || Double.isInfinite(value)
+          || value < 0 || value > 1)
+        throw new IOException("Invalid text value for '" + key + "'");
     }
   }
 
