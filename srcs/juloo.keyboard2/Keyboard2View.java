@@ -170,7 +170,8 @@ public class Keyboard2View extends View
     updateFlags();
     _config.handler.key_down(k, isSwipe);
     invalidate();
-    vibrate();
+    if (!isSwipe)
+      vibrate();
   }
 
   public void onPointerUp(KeyValue k, Pointers.Modifiers mods)
