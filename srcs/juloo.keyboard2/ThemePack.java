@@ -331,10 +331,10 @@ public final class ThemePack
     ZipEntry entry;
     while ((entry = zip.getNextEntry()) != null)
     {
+      if (++entries > MAX_ENTRIES)
+        throw new IOException("The theme archive contains too many entries");
       if (entry.isDirectory())
         continue;
-      if (++entries > MAX_ENTRIES)
-        throw new IOException("The theme archive contains too many files");
       String path = entry.getName();
       if (path.equals(".DS_Store") || path.startsWith("__MACOSX/"))
         continue;
