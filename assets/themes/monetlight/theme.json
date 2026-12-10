@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "monetlight",
+  "name": "Monet (Light)",
+  "description": "Migrated from the original Monet (Light) keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#e3e3e3",
+    "keyBackground": "#cccccc",
+    "keyPressedBackground": "#e3e3e3",
+    "actionKeyBackground": "#bfbfbf",
+    "spacebarBackground": "#bfbfbf",
+    "label": "#333333",
+    "activatedLabel": "#3399ff",
+    "lockedLabel": "#33ccff",
+    "subLabel": "#333333",
+    "navigationBar": "#e3e3e3",
+    "emojiButtonBackground": "#e3e3e3",
+    "emojiButtonText": "#333333",
+    "emojiGridText": "#e3e3e3",
+    "clipboardDivider": "#cccccc",
+    "pressedLabel": "#333333",
+    "borderLeft": "#cccccc",
+    "borderTop": "#cccccc",
+    "borderRight": "#cccccc",
+    "borderBottom": "#cccccc",
+    "suggestionsBackground": "#e3e3e3",
+    "suggestionsLabel": "#333333",
+    "suggestionsSecondaryLabel": "#333333"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true,
+  "systemPalette": "monet-light"
+}

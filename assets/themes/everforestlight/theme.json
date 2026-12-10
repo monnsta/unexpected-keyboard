@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "everforestlight",
+  "name": "Everforest Light",
+  "description": "Migrated from the original Everforest Light keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#f8f5e4",
+    "keyBackground": "#e5e2d1",
+    "keyPressedBackground": "#dbe0b6",
+    "label": "#5c6a72",
+    "activatedLabel": "#828812",
+    "lockedLabel": "#325e64",
+    "subLabel": "#7b8478",
+    "navigationBar": "#f8f5e4",
+    "emojiButtonBackground": "#dbe0b6",
+    "emojiButtonText": "#5c6a72",
+    "emojiGridText": "#5c6a72",
+    "clipboardDivider": "#e5e2d1",
+    "actionKeyBackground": "#e5e2d1",
+    "spacebarBackground": "#e5e2d1",
+    "pressedLabel": "#5c6a72",
+    "borderLeft": "#e5e2d1",
+    "borderTop": "#e5e2d1",
+    "borderRight": "#e5e2d1",
+    "borderBottom": "#e5e2d1",
+    "suggestionsBackground": "#f8f5e4",
+    "suggestionsLabel": "#5c6a72",
+    "suggestionsSecondaryLabel": "#7b8478"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

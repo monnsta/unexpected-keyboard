@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "catppuccin-latte",
+  "name": "Catppuccin Latte",
+  "description": "Catppuccin Latte color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#EFF1F5",
+    "keyBackground": "#DCE0E8",
+    "keyPressedBackground": "#CCD0DA",
+    "actionKeyBackground": "#DCE0E8",
+    "spacebarBackground": "#DCE0E8",
+    "label": "#4C4F69",
+    "pressedLabel": "#4C4F69",
+    "activatedLabel": "#8839EF",
+    "lockedLabel": "#40A02B",
+    "subLabel": "#BCC0CC",
+    "borderLeft": "#BCC0CC",
+    "borderTop": "#BCC0CC",
+    "borderRight": "#BCC0CC",
+    "borderBottom": "#BCC0CC",
+    "navigationBar": "#EFF1F5",
+    "suggestionsBackground": "#EFF1F5",
+    "suggestionsLabel": "#4C4F69",
+    "suggestionsSecondaryLabel": "#BCC0CC",
+    "emojiButtonBackground": "#DCE0E8",
+    "emojiButtonText": "#4C4F69",
+    "emojiGridText": "#4C4F69",
+    "clipboardDivider": "#BCC0CC"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

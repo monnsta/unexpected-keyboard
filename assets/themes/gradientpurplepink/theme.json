@@ -1,0 +1,44 @@
+{
+  "formatVersion": 1,
+  "id": "gradientpurplepink",
+  "name": "Purple Pink Gradient",
+  "description": "Migrated from the original Purple Pink Gradient keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#251A3A",
+    "keyboardGradientStart": "#8A2BE2",
+    "keyboardGradientEnd": "#AF6679",
+    "keyBackground": "#B3262033",
+    "keyPressedBackground": "#DD67527E",
+    "actionKeyBackground": "#D13B2D50",
+    "spacebarBackground": "#C72D253D",
+    "label": "#FFFFFFFF",
+    "pressedLabel": "#FFFFFFFF",
+    "activatedLabel": "#462563",
+    "lockedLabel": "#B9F6FF",
+    "subLabel": "#B088D3",
+    "navigationBar": "#251A3A",
+    "emojiButtonBackground": "#3B2D50",
+    "emojiButtonText": "#FFFFFFFF",
+    "emojiGridText": "#FFFFFF",
+    "clipboardDivider": "#B3262033",
+    "borderLeft": "#B3262033",
+    "borderTop": "#B3262033",
+    "borderRight": "#B3262033",
+    "borderBottom": "#B3262033",
+    "suggestionsBackground": "#251A3A",
+    "suggestionsLabel": "#FFFFFFFF",
+    "suggestionsSecondaryLabel": "#B088D3"
+  },
+  "shape": {
+    "borderRadiusDp": 8,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

@@ -1,0 +1,84 @@
+{
+  "formatVersion": 1,
+  "id": "default",
+  "name": "Default",
+  "description": "Follows your device's light and dark appearance. Export this pack to use it as the starting point for your own theme.",
+  "variants": {
+    "light": {
+      "colors": {
+        "keyboardBackground": "#e3e3e3",
+        "keyBackground": "#cccccc",
+        "keyPressedBackground": "#e3e3e3",
+        "actionKeyBackground": "#d9d9d9",
+        "spacebarBackground": "#dedede",
+        "label": "#000000",
+        "activatedLabel": "#0066cc",
+        "lockedLabel": "#33cc33",
+        "subLabel": "#333333",
+        "borderLeft": "#cccccc",
+        "borderTop": "#eeeeee",
+        "borderRight": "#cccccc",
+        "borderBottom": "#aaaaaa",
+        "navigationBar": "#e3e3e3",
+        "emojiButtonBackground": "#dedede",
+        "emojiButtonText": "#000000",
+        "emojiGridText": "#000000",
+        "clipboardDivider": "#cccccc",
+        "pressedLabel": "#000000",
+        "suggestionsBackground": "#e3e3e3",
+        "suggestionsLabel": "#000000",
+        "suggestionsSecondaryLabel": "#333333"
+      },
+      "shape": {
+        "borderRadiusDp": 5,
+        "borderWidthDp": 0.6,
+        "pressedBorderWidthDp": 0,
+        "actionBorderWidthDp": 0,
+        "spacebarBorderWidthDp": 0
+      },
+      "text": {
+        "secondaryDimming": 0.25,
+        "greyedDimming": 0.5
+      },
+      "lightNavigationBar": true
+    },
+    "dark": {
+      "colors": {
+        "keyboardBackground": "#1b1b1b",
+        "keyBackground": "#333333",
+        "keyPressedBackground": "#1b1b1b",
+        "actionKeyBackground": "#262626",
+        "spacebarBackground": "#2b2b2b",
+        "label": "#ffffff",
+        "activatedLabel": "#3399ff",
+        "lockedLabel": "#33cc33",
+        "subLabel": "#cccccc",
+        "borderBottom": "#404040",
+        "navigationBar": "#1b1b1b",
+        "emojiButtonBackground": "#202020",
+        "emojiButtonText": "#ffffff",
+        "emojiGridText": "#ffffff",
+        "clipboardDivider": "#333333",
+        "pressedLabel": "#ffffff",
+        "borderLeft": "#333333",
+        "borderTop": "#333333",
+        "borderRight": "#333333",
+        "suggestionsBackground": "#1b1b1b",
+        "suggestionsLabel": "#ffffff",
+        "suggestionsSecondaryLabel": "#cccccc"
+      },
+      "shape": {
+        "borderRadiusDp": 5,
+        "borderWidthDp": 1.2,
+        "pressedBorderWidthDp": 0,
+        "actionBorderWidthDp": 0,
+        "spacebarBorderWidthDp": 0
+      },
+      "text": {
+        "secondaryDimming": 0.25,
+        "greyedDimming": 0.5
+      },
+      "lightNavigationBar": false
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "light",
+  "name": "Light",
+  "description": "Migrated from the original Light keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#e3e3e3",
+    "keyBackground": "#cccccc",
+    "keyPressedBackground": "#e3e3e3",
+    "actionKeyBackground": "#d9d9d9",
+    "spacebarBackground": "#dedede",
+    "label": "#000000",
+    "activatedLabel": "#0066cc",
+    "lockedLabel": "#33cc33",
+    "subLabel": "#333333",
+    "borderLeft": "#cccccc",
+    "borderTop": "#eeeeee",
+    "borderRight": "#cccccc",
+    "borderBottom": "#aaaaaa",
+    "navigationBar": "#e3e3e3",
+    "emojiButtonBackground": "#dedede",
+    "emojiButtonText": "#000000",
+    "emojiGridText": "#000000",
+    "clipboardDivider": "#cccccc",
+    "pressedLabel": "#000000",
+    "suggestionsBackground": "#e3e3e3",
+    "suggestionsLabel": "#000000",
+    "suggestionsSecondaryLabel": "#333333"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0.6,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

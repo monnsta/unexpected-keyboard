@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "dracula",
+  "name": "Dracula",
+  "description": "Migrated from the original Dracula keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#282A36",
+    "keyBackground": "#343746",
+    "keyPressedBackground": "#44475A",
+    "actionKeyBackground": "#7446A8",
+    "spacebarBackground": "#343746",
+    "label": "#F8F8F2",
+    "activatedLabel": "#FF79C6",
+    "lockedLabel": "#50FA7B",
+    "subLabel": "#6272A4",
+    "navigationBar": "#282A36",
+    "emojiButtonBackground": "#343746",
+    "emojiButtonText": "#F8F8F2",
+    "emojiGridText": "#F8F8F2",
+    "clipboardDivider": "#343746",
+    "pressedLabel": "#F8F8F2",
+    "borderLeft": "#343746",
+    "borderTop": "#343746",
+    "borderRight": "#343746",
+    "borderBottom": "#343746",
+    "suggestionsBackground": "#282A36",
+    "suggestionsLabel": "#F8F8F2",
+    "suggestionsSecondaryLabel": "#6272A4"
+  },
+  "shape": {
+    "borderRadiusDp": 8,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "epaperblack",
+  "name": "ePaper Black",
+  "description": "Migrated from the original ePaper Black keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#000000",
+    "keyBackground": "#000000",
+    "keyPressedBackground": "#ffffff",
+    "label": "#ffffff",
+    "pressedLabel": "#000000",
+    "activatedLabel": "#000000",
+    "lockedLabel": "#f5060b",
+    "subLabel": "#ffffff",
+    "borderLeft": "#ffffff",
+    "borderTop": "#ffffff",
+    "borderRight": "#ffffff",
+    "borderBottom": "#ffffff",
+    "navigationBar": "#000000",
+    "emojiButtonBackground": "#000000",
+    "emojiButtonText": "#ffffff",
+    "emojiGridText": "#ffffff",
+    "clipboardDivider": "#ffffff",
+    "actionKeyBackground": "#000000",
+    "spacebarBackground": "#000000",
+    "suggestionsBackground": "#000000",
+    "suggestionsLabel": "#ffffff",
+    "suggestionsSecondaryLabel": "#ffffff"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 5,
+    "actionBorderWidthDp": 1,
+    "spacebarBorderWidthDp": 1,
+    "clipboardDividerHeightDp": 2
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

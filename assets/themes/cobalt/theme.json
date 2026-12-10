@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "cobalt",
+  "name": "Cobalt",
+  "description": "Migrated from the original Cobalt keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#000000",
+    "keyBackground": "#000000",
+    "keyPressedBackground": "#78bfff",
+    "label": "#95c9ff",
+    "activatedLabel": "#000000",
+    "lockedLabel": "#ffffff",
+    "subLabel": "#66dbff",
+    "borderLeft": "#333349",
+    "borderTop": "#333349",
+    "borderRight": "#333349",
+    "borderBottom": "#333349",
+    "navigationBar": "#000000",
+    "emojiButtonBackground": "#000000",
+    "emojiButtonText": "#95c9ff",
+    "emojiGridText": "#95c9ff",
+    "clipboardDivider": "#000000",
+    "actionKeyBackground": "#000000",
+    "spacebarBackground": "#000000",
+    "pressedLabel": "#95c9ff",
+    "suggestionsBackground": "#000000",
+    "suggestionsLabel": "#95c9ff",
+    "suggestionsSecondaryLabel": "#66dbff"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

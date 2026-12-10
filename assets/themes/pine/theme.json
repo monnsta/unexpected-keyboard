@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "pine",
+  "name": "Pine",
+  "description": "Migrated from the original Pine keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#000000",
+    "keyBackground": "#000000",
+    "keyPressedBackground": "#74cc8a",
+    "label": "#91d7a6",
+    "activatedLabel": "#000000",
+    "lockedLabel": "#f7ff9b",
+    "subLabel": "#63ea8b",
+    "borderLeft": "#2f301e",
+    "borderTop": "#2f301e",
+    "borderRight": "#2f301e",
+    "borderBottom": "#2f301e",
+    "navigationBar": "#000000",
+    "emojiButtonBackground": "#000000",
+    "emojiButtonText": "#91d7a6",
+    "emojiGridText": "#91d7a6",
+    "clipboardDivider": "#000000",
+    "actionKeyBackground": "#000000",
+    "spacebarBackground": "#000000",
+    "pressedLabel": "#91d7a6",
+    "suggestionsBackground": "#000000",
+    "suggestionsLabel": "#91d7a6",
+    "suggestionsSecondaryLabel": "#63ea8b"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

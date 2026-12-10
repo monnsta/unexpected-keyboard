@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "catppuccin-mocha",
+  "name": "Catppuccin Mocha",
+  "description": "Catppuccin Mocha color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#1E1E2E",
+    "keyBackground": "#313244",
+    "keyPressedBackground": "#45475A",
+    "actionKeyBackground": "#313244",
+    "spacebarBackground": "#313244",
+    "label": "#CDD6F4",
+    "pressedLabel": "#CDD6F4",
+    "activatedLabel": "#CBA6F7",
+    "lockedLabel": "#A6E3A1",
+    "subLabel": "#585B70",
+    "borderLeft": "#585B70",
+    "borderTop": "#585B70",
+    "borderRight": "#585B70",
+    "borderBottom": "#585B70",
+    "navigationBar": "#1E1E2E",
+    "suggestionsBackground": "#1E1E2E",
+    "suggestionsLabel": "#CDD6F4",
+    "suggestionsSecondaryLabel": "#585B70",
+    "emojiButtonBackground": "#313244",
+    "emojiButtonText": "#CDD6F4",
+    "emojiGridText": "#CDD6F4",
+    "clipboardDivider": "#585B70"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

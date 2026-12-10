@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "altblack",
+  "name": "Alternative Black",
+  "description": "Migrated from the original Alternative Black keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#000000",
+    "keyBackground": "#000000",
+    "keyPressedBackground": "#333333",
+    "actionKeyBackground": "#000000",
+    "spacebarBackground": "#000000",
+    "label": "#eeeeee",
+    "activatedLabel": "#009dff",
+    "lockedLabel": "#00ff26",
+    "subLabel": "#bbbbbb",
+    "borderLeft": "#2a2a2a",
+    "borderTop": "#2a2a2a",
+    "borderRight": "#2a2a2a",
+    "borderBottom": "#2a2a2a",
+    "navigationBar": "#000000",
+    "emojiButtonBackground": "#000000",
+    "emojiButtonText": "#eeeeee",
+    "emojiGridText": "#ffffff",
+    "clipboardDivider": "#000000",
+    "pressedLabel": "#eeeeee",
+    "suggestionsBackground": "#000000",
+    "suggestionsLabel": "#eeeeee",
+    "suggestionsSecondaryLabel": "#bbbbbb"
+  },
+  "shape": {
+    "borderRadiusDp": 1,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 1,
+    "actionBorderWidthDp": 1,
+    "spacebarBorderWidthDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

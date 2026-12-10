@@ -1,17 +1,21 @@
 # Theme packs
 
-Unexpected Keyboard theme packs change the keyboard's appearance without changing its layout. Layouts remain in the existing layout system; theme packs control colors, shape, typography, icons, and optional textures.
+Unexpected Keyboard ships with **31 built-in theme packs**. This includes every appearance that was previously available in the legacy Theme selector, plus additional palettes. Built-in packs appear in the same selector as imported packs. They can be selected and exported, but cannot be removed.
+
+**Default** is selected on a new installation. It follows the device's light or dark appearance and is intended as a starting point for customization. Export it from Settings as a `.ukt` file, edit its `theme.json` and assets, then import the edited pack. Its manifest contains separate `light` and `dark` variants.
+
+The Monet packs use Android's dynamic wallpaper palette on supported Android versions. On older versions they use the bundled fallback palette.
 
 ## Import and manage packs
 
-Open Settings and use the **Custom themes** section.
+Open Settings and use the **Theme packs** section.
 
-- **Appearance pack** selects an imported theme or returns to the built-in theme.
+- **Theme pack** selects any bundled or imported appearance.
 - **Import a theme pack** accepts a `.ukt` archive or a standalone `theme.json`.
-- **Export selected theme** creates a portable `.ukt` archive containing the manifest and its referenced assets.
-- **Remove selected theme** deletes the imported pack from this device.
+- **Export selected theme pack** creates a portable `.ukt` archive containing the manifest and referenced assets.
+- **Remove selected theme pack** deletes an imported pack from this device. Built-in packs are protected.
 
-A theme is applied after selecting it. The keyboard service reloads its view when the selected pack changes.
+Layouts remain in the existing layout system; theme packs control colors, shape, typography, icons, and optional textures. The authoring format remains JSON for this PR.
 
 ## Pack structure
 
@@ -45,14 +49,19 @@ Top-level properties:
 | `description` | Optional description, up to 500 characters. |
 | `colors` | Optional color overrides. Use Android color strings such as `#RRGGBB` or `#AARRGGBB`. |
 | `shape` | Optional key corner radius and border widths in dp. |
+| `text` | Optional label dimming values from 0 to 1. |
+| `variants` | Optional `light` and `dark` objects with colors, shape, text, and `lightNavigationBar`. |
+| `systemPalette` | Optional `monet`, `monet-light`, or `monet-dark` Android dynamic color palette. |
 | `fonts` | Optional paths for custom typefaces. |
 | `images` | Optional paths for keyboard and key textures. |
 | `icons` | Optional mapping from the key's existing label to a glyph in the icon font. |
 | `lightNavigationBar` | Optional boolean controlling dark navigation-bar icons. |
 
+Values in an active variant override the matching top-level value. If a pack omits a color or shape value, the Default pack supplies it.
+
 ### Color properties
 
-All colors are optional. Missing values fall back to the selected built-in theme.
+All colors are optional.
 
 | Property | Controls |
 | --- | --- |
@@ -73,6 +82,9 @@ All colors are optional. Missing values fall back to the selected built-in theme
 | `suggestionsBackground` | Candidate strip background |
 | `suggestionsLabel`, `suggestionsSecondaryLabel` | Candidate strip text |
 | `keyGradientStart`, `keyGradientEnd` | Gradient fill for keys |
+| `emojiButtonBackground`, `emojiButtonText` | Emoji group buttons |
+| `emojiGridText` | Emoji grid text |
+| `clipboardDivider` | Clipboard list dividers |
 
 ### Shape properties
 
@@ -83,6 +95,14 @@ Values are dp and must be between 0 and 32:
 - `pressedBorderWidthDp`
 - `actionBorderWidthDp`
 - `spacebarBorderWidthDp`
+- `clipboardDividerHeightDp`
+
+### Text properties
+
+Values must be between 0 and 1:
+
+- `secondaryDimming`
+- `greyedDimming`
 
 ### Font properties
 
