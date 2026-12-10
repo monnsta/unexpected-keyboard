@@ -263,6 +263,7 @@ public final class Pointers implements Handler.Callback
   private void selectDirectionalKey(Pointer ptr, float x, float y,
       float dx, float dy, KeyValue value, boolean wasSliding)
   {
+    // An active repeat follows the pointer between ordinary repeatable keys.
     boolean wasRepeating = ptr.repeatStarted && !wasSliding;
     ptr.directionalValue = value;
     ptr.value = value;
@@ -305,7 +306,8 @@ public final class Pointers implements Handler.Callback
     if (ptr.sliding != null)
     {
       float dx = x - ptr.downX;
-      float dy = y - ptr.downY;
+      float directionY = (y == 0.0) ? -400 : y;
+      float dy = directionY - ptr.downY;
       float dist = Math.abs(dx) + Math.abs(dy);
       if (dist >= _config.swipe_dist_px)
       {
