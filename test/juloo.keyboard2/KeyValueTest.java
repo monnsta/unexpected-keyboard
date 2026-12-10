@@ -24,6 +24,24 @@ public class KeyValueTest
   }
 
   @Test
+  public void slider_with_custom_symbol()
+  {
+    KeyValue slider = KeyValue.getSpecialKeyByName("cursor_left");
+    KeyValue hidden = slider.withSymbol(" ");
+
+    assertEquals(KeyValue.Kind.Slider, hidden.getKind());
+    assertEquals(KeyValue.Slider.Cursor_left, hidden.getSlider());
+    assertEquals(slider.getSliderRepeat(), hidden.getSliderRepeat());
+    assertEquals(" ", hidden.getString());
+    assertFalse(slider.sameKey(hidden));
+
+    KeyValue flagged = hidden.withFlags(hidden.getFlags());
+    assertEquals(KeyValue.Kind.Slider, flagged.getKind());
+    assertEquals(" ", flagged.getString());
+    assertEquals(hidden.getSliderRepeat(), flagged.getSliderRepeat());
+  }
+
+  @Test
   public void numpad_script()
   {
     assertEquals(apply_numpad_script("hindu-arabic"), "٠١٢٣٤٥٦٧٨٩");
