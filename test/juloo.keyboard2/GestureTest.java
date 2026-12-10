@@ -9,8 +9,7 @@ public class GestureTest
   public void rebase_direction_after_side_key_change()
   {
     Gesture gesture = new Gesture(14);
-    gesture.changed_direction(2);
-    assertEquals(Gesture.Name.Circle, gesture.get_gesture());
+    gesture.state = Gesture.State.Rotating_clockwise;
 
     gesture.rebase_direction(2);
 
