@@ -54,6 +54,7 @@ public class Keyboard2 extends InputMethodService
   private Handler _handler;
 
   private Config _config;
+  private int _themeUiMode;
 
   private FoldStateTracker _foldStateTracker;
 
@@ -158,8 +159,21 @@ public class Keyboard2 extends InputMethodService
     _foldStateTracker.close();
   }
 
+  @Override
+  public void onConfigurationChanged(Configuration newConfig)
+  {
+    super.onConfigurationChanged(newConfig);
+    if (_config != null)
+    {
+      refresh_config();
+      _keyboard_layout_view.setKeyboard(current_layout());
+    }
+  }
+
   private void create_keyboard_view()
   {
+    _themeUiMode = getResources().getConfiguration().uiMode
+        & Configuration.UI_MODE_NIGHT_MASK;
     _keyboard_container_view = (ViewGroup)inflate_view(R.layout.keyboard);
     _keyboard_layout_view = (Keyboard2View)_keyboard_container_view.findViewById(R.id.keyboard_view);
     _candidates_view = (CandidatesView)_keyboard_container_view.findViewById(R.id.candidates_view);
@@ -226,11 +240,13 @@ public class Keyboard2 extends InputMethodService
       [setInputView()] must be called soon after. */
   private void refresh_config()
   {
-    int prev_theme = _config.theme;
-    String prev_custom_theme = _config.customTheme;
+    String previousThemePack = _config.themePack;
+    int previousThemeMode = _themeUiMode;
     _config.refresh(getResources(), _foldStateTracker.isUnfolded(), _dictionaries);
     refresh_current_dictionary();
-    if (prev_theme != _config.theme || !prev_custom_theme.equals(_config.customTheme))
+    int currentThemeMode = getResources().getConfiguration().uiMode
+        & Configuration.UI_MODE_NIGHT_MASK;
+    if (!previousThemePack.equals(_config.themePack) || previousThemeMode != currentThemeMode)
     {
       create_keyboard_view();
       _emojiPane = null;
@@ -585,6 +601,33 @@ public class Keyboard2 extends InputMethodService
 
   private View inflate_view(int layout)
   {
-    return View.inflate(new ContextThemeWrapper(this, _config.theme), layout, null);
+    View view = View.inflate(new ContextThemeWrapper(this, R.style.BaseTheme), layout, null);
+    if (_keyboard_layout_view == null)
+      return view;
+
+    Theme theme = _keyboard_layout_view.getTheme();
+    if (layout == R.layout.emoji_pane)
+    {
+      view.setBackgroundColor(theme.colorKeyboard);
+      ((EmojiGridView)view.findViewById(R.id.emoji_grid)).applyTheme(theme);
+      ((EmojiGroupButtonsBar)view.findViewById(R.id.emoji_group_buttons)).applyTheme(theme);
+      view.findViewById(R.id.emoji_bottom_row)
+          .setBackgroundColor(theme.emojiButtonBackgroundColor);
+    }
+    else if (layout == R.layout.clipboard_pane)
+    {
+      view.setBackgroundColor(theme.colorKeyboard);
+      ((ClipboardHistoryCheckBox)view.findViewById(R.id.clipboard_history_heading))
+          .applyTheme(theme);
+      ((android.widget.TextView)view.findViewById(R.id.clipboard_pin_heading))
+          .setTextColor(theme.subLabelColor);
+      ((ClipboardHistoryView)view.findViewById(R.id.clipboard_history_view))
+          .applyTheme(theme);
+      ((ClipboardPinView)view.findViewById(R.id.clipboard_pin_view))
+          .applyTheme(theme);
+      view.findViewById(R.id.clipboard_bottom_row)
+          .setBackgroundColor(theme.colorKeyboard);
+    }
+    return view;
   }
 }

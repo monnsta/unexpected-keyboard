@@ -19,7 +19,7 @@ public class SettingsActivity extends PreferenceActivity
 {
   private static final int PICK_THEME_IMPORT = 501;
   private static final int PICK_THEME_EXPORT = 502;
-  private ListPreference customThemePreference;
+  private ListPreference themePackPreference;
   private String exportingThemeId;
   @Override
   public void onCreate(Bundle savedInstanceState)
@@ -35,10 +35,21 @@ public class SettingsActivity extends PreferenceActivity
     }
     catch (Exception _e) { fallbackEncrypted(); return; }
     addPreferencesFromResource(R.xml.settings);
-    customThemePreference = (ListPreference)findPreference("custom_theme");
+    themePackPreference = (ListPreference)findPreference("theme_pack");
     refreshThemeList();
+    themePackPreference.setOnPreferenceChangeListener(
+        new Preference.OnPreferenceChangeListener()
+        {
+          @Override
+          public boolean onPreferenceChange(Preference preference, Object newValue)
+          {
+            findPreference("theme_pack_delete").setEnabled(
+                !ThemePack.isBundled(SettingsActivity.this, String.valueOf(newValue)));
+            return true;
+          }
+        });
 
-    findPreference("custom_theme_import").setOnPreferenceClickListener(
+    findPreference("theme_pack_import").setOnPreferenceClickListener(
         new Preference.OnPreferenceClickListener()
         {
           @Override
@@ -52,13 +63,13 @@ public class SettingsActivity extends PreferenceActivity
           }
         });
 
-    findPreference("custom_theme_export").setOnPreferenceClickListener(
+    findPreference("theme_pack_export").setOnPreferenceClickListener(
         new Preference.OnPreferenceClickListener()
         {
           @Override
           public boolean onPreferenceClick(Preference preference)
           {
-            exportingThemeId = customThemePreference.getValue();
+            exportingThemeId = themePackPreference.getValue();
             if (exportingThemeId == null || exportingThemeId.isEmpty())
             {
               Toast.makeText(SettingsActivity.this,
@@ -74,17 +85,23 @@ public class SettingsActivity extends PreferenceActivity
           }
         });
 
-    findPreference("custom_theme_delete").setOnPreferenceClickListener(
+    findPreference("theme_pack_delete").setOnPreferenceClickListener(
         new Preference.OnPreferenceClickListener()
         {
           @Override
           public boolean onPreferenceClick(Preference preference)
           {
-            final String selected = customThemePreference.getValue();
+            final String selected = themePackPreference.getValue();
             if (selected == null || selected.isEmpty())
             {
               Toast.makeText(SettingsActivity.this,
                   R.string.theme_pack_select_before_delete, Toast.LENGTH_SHORT).show();
+              return true;
+            }
+            if (ThemePack.isBundled(SettingsActivity.this, selected))
+            {
+              Toast.makeText(SettingsActivity.this,
+                  R.string.theme_pack_cannot_delete_builtin, Toast.LENGTH_SHORT).show();
               return true;
             }
             new AlertDialog.Builder(SettingsActivity.this)
@@ -96,8 +113,8 @@ public class SettingsActivity extends PreferenceActivity
                   try
                   {
                     ThemePack.delete(SettingsActivity.this, selected);
-                    if (selected.equals(customThemePreference.getValue()))
-                      customThemePreference.setValue("");
+                    if (selected.equals(themePackPreference.getValue()))
+                      themePackPreference.setValue("default");
                     refreshThemeList();
                   }
                   catch (Exception e)
@@ -121,26 +138,25 @@ public class SettingsActivity extends PreferenceActivity
 
   private void refreshThemeList()
   {
-    if (customThemePreference == null)
+    if (themePackPreference == null)
       return;
     java.util.List<ThemePack.Info> themes = ThemePack.list(this);
-    CharSequence[] entries = new CharSequence[themes.size() + 1];
-    CharSequence[] values = new CharSequence[themes.size() + 1];
-    entries[0] = getString(R.string.theme_pack_use_builtin);
-    values[0] = "";
-    boolean selectedExists = customThemePreference.getValue() == null
-        || customThemePreference.getValue().isEmpty();
+    CharSequence[] entries = new CharSequence[themes.size()];
+    CharSequence[] values = new CharSequence[themes.size()];
+    boolean selectedExists = false;
     for (int i = 0; i < themes.size(); i++)
     {
       ThemePack.Info theme = themes.get(i);
-      entries[i + 1] = theme.name;
-      values[i + 1] = theme.id;
-      selectedExists |= theme.id.equals(customThemePreference.getValue());
+      entries[i] = theme.name;
+      values[i] = theme.id;
+      selectedExists |= theme.id.equals(themePackPreference.getValue());
     }
-    customThemePreference.setEntries(entries);
-    customThemePreference.setEntryValues(values);
+    themePackPreference.setEntries(entries);
+    themePackPreference.setEntryValues(values);
     if (!selectedExists)
-      customThemePreference.setValue("");
+      themePackPreference.setValue("default");
+    findPreference("theme_pack_delete").setEnabled(
+        !ThemePack.isBundled(this, themePackPreference.getValue()));
   }
 
   @Override
@@ -156,7 +172,7 @@ public class SettingsActivity extends PreferenceActivity
       {
         ThemePack.Info imported = ThemePack.importFromUri(
             this, uri, getDisplayName(uri));
-        customThemePreference.setValue(imported.id);
+        themePackPreference.setValue(imported.id);
         refreshThemeList();
         Toast.makeText(this, getString(R.string.theme_pack_imported, imported.name),
             Toast.LENGTH_LONG).show();

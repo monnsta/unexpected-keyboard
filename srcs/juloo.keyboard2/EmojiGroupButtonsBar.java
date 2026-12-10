@@ -1,6 +1,7 @@
 package juloo.keyboard2;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
 import android.view.MotionEvent;
@@ -30,6 +31,21 @@ public class EmojiGroupButtonsBar extends LinearLayout
   {
     addView(this.new EmojiGroupButton(getContext(), id, symbol),
         new LayoutParams(LayoutParams.FILL_PARENT, LayoutParams.WRAP_CONTENT, 1.f));
+  }
+
+  public void applyTheme(Theme theme)
+  {
+    setBackgroundColor(theme.colorKeyboard);
+    for (int i = 0; i < getChildCount(); i++)
+    {
+      View child = getChildAt(i);
+      if (child instanceof Button)
+      {
+        Button button = (Button)child;
+        button.setBackgroundTintList(ColorStateList.valueOf(theme.emojiButtonBackgroundColor));
+        button.setTextColor(theme.emojiButtonTextColor);
+      }
+    }
   }
 
   EmojiGridView get_emoji_grid()

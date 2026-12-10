@@ -2,6 +2,8 @@ package juloo.keyboard2;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
 import android.content.DialogInterface;
 import android.util.AttributeSet;
 import android.view.View;
@@ -18,6 +20,7 @@ public final class ClipboardHistoryView extends NonScrollListView
   List<String> _history;
   ClipboardHistoryService _service;
   ClipboardEntriesAdapter _adapter;
+  Theme _theme;
 
   public ClipboardHistoryView(Context ctx, AttributeSet attrs)
   {
@@ -31,6 +34,14 @@ public final class ClipboardHistoryView extends NonScrollListView
       _history = _service.clear_expired_and_get_history();
     }
     setAdapter(_adapter);
+  }
+
+  public void applyTheme(Theme theme)
+  {
+    _theme = theme;
+    setDivider(new ColorDrawable(theme.clipboardDividerColor));
+    setDividerHeight(theme.clipboardDividerHeight);
+    _adapter.notifyDataSetChanged();
   }
 
   /** The history entry at index [pos] is removed from the history and added to
@@ -85,8 +96,16 @@ public final class ClipboardHistoryView extends NonScrollListView
     {
       if (v == null)
         v = View.inflate(getContext(), R.layout.clipboard_history_entry, null);
-      ((TextView)v.findViewById(R.id.clipboard_entry_text))
-        .setText(_history.get(pos));
+      TextView text = (TextView)v.findViewById(R.id.clipboard_entry_text);
+      text.setText(_history.get(pos));
+      if (_theme != null)
+      {
+        text.setTextColor(_theme.labelColor);
+        v.findViewById(R.id.clipboard_entry_paste)
+            .setBackgroundTintList(ColorStateList.valueOf(_theme.labelColor));
+        v.findViewById(R.id.clipboard_entry_addpin)
+            .setBackgroundTintList(ColorStateList.valueOf(_theme.labelColor));
+      }
       v.findViewById(R.id.clipboard_entry_addpin).setOnClickListener(
           new View.OnClickListener()
           {

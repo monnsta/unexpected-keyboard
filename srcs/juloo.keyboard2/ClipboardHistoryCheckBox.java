@@ -15,6 +15,11 @@ final class ClipboardHistoryCheckBox extends CheckBox
     setOnCheckedChangeListener(this);
   }
 
+  public void applyTheme(Theme theme)
+  {
+    setTextColor(theme.subLabelColor);
+  }
+
   @Override
   public void onCheckedChanged(CompoundButton _v, boolean isChecked)
   {

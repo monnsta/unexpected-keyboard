@@ -27,6 +27,7 @@ public class EmojiGridView extends GridView
 
   private List<Emoji> _emojiArray;
   private HashMap<Emoji, Integer> _lastUsed;
+  private Theme _theme;
 
   /*
    ** TODO: adapt column width and emoji size
@@ -52,10 +53,18 @@ public class EmojiGridView extends GridView
     return (_lastUsed.isEmpty()) ? 0 : GROUP_LAST_USE;
   }
 
+  public void applyTheme(Theme theme)
+  {
+    _theme = theme;
+    setBackgroundColor(theme.colorKeyboard);
+    if (_emojiArray != null)
+      setAdapter(new EmojiViewAdpater(getContext(), _emojiArray, theme));
+  }
+
   public void setEmojiGroup(int group)
   {
     _emojiArray = (group == GROUP_LAST_USE) ? getLastEmojis() : Emoji.getEmojisByGroup(group);
-    setAdapter(new EmojiViewAdpater(getContext(), _emojiArray));
+    setAdapter(new EmojiViewAdpater(getContext(), _emojiArray, _theme));
   }
 
   public void onItemClick(AdapterView<?> parent, View v, int pos, long id)
@@ -139,10 +148,13 @@ public class EmojiGridView extends GridView
 
     List<Emoji> _emojiArray;
 
-    public EmojiViewAdpater(Context context, List<Emoji> emojiArray)
+    private final Theme _theme;
+
+    public EmojiViewAdpater(Context context, List<Emoji> emojiArray, Theme theme)
     {
       _button_context = new ContextThemeWrapper(context, R.style.emojiGridButton);
       _emojiArray = emojiArray;
+      _theme = theme;
     }
 
     public int getCount()
@@ -169,6 +181,8 @@ public class EmojiGridView extends GridView
       if (view == null)
         view = new EmojiView(_button_context);
       view.setEmoji(_emojiArray.get(pos));
+      if (_theme != null)
+        view.setTextColor(_theme.emojiGridTextColor);
       return view;
     }
   }
