@@ -238,23 +238,20 @@ public final class Pointers implements Handler.Callback
   private KeyValue getNearestKeyAtDirection(Pointer ptr, int direction)
   {
     KeyValue k;
-    // [i] is [0, -1, +1, ..., -3, +3], scanning 43% of the circle's area,
-    // centered on the initial swipe direction.
-    for (int i = 0; i > -4; i = (~i>>31) - i)
+    for (int distance = 0; distance <= 8; distance++)
     {
-      int d = (direction + i + 16) % 16;
-      // Don't make the difference between a key that doesn't exist and a key
-      // that is removed by [_handler]. Triggers side effects.
-      k = _handler.modifyKey(getKeyAtDirection(ptr.key, d), ptr.modifiers);
-      if (k != null)
+      for (int side = 0; side < (distance == 0 || distance == 8 ? 1 : 2); side++)
       {
-        // When the nearest key is a slider, it is only selected if it's placed
-        // within 18% of the original swipe direction.
-        // This reduces accidental swipes on the slider and allow typing circle
-        // gestures without being interrupted by the slider.
-        if (k.getKind() == KeyValue.Kind.Slider && Math.abs(i) >= 2)
-          continue;
-        return k;
+        int offset = (side == 0) ? -distance : distance;
+        int d = (direction + offset + 16) % 16;
+        k = _handler.modifyKey(getKeyAtDirection(ptr.key, d), ptr.modifiers);
+        if (k != null)
+        {
+          // Sliders keep a narrow activation angle to avoid accidental starts.
+          if (k.getKind() == KeyValue.Kind.Slider && distance >= 2)
+            continue;
+          return k;
+        }
       }
     }
     return null;
@@ -369,8 +366,7 @@ public final class Pointers implements Handler.Callback
       else
       {
         boolean selected = false;
-        if (ptr.gesture.get_gesture() == Gesture.Name.Swipe
-            && direction != ptr.lastDirection)
+        if (direction != ptr.lastDirection)
         {
           ptr.lastDirection = direction;
           KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
