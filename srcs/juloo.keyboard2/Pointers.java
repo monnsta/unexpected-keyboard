@@ -261,16 +261,38 @@ public final class Pointers implements Handler.Callback
   }
 
   private void selectDirectionalKey(Pointer ptr, float x, float y,
-      float dx, float dy, KeyValue value)
+      float dx, float dy, KeyValue value, boolean wasSliding)
   {
-    stopLongPress(ptr);
+    boolean wasRepeating = ptr.repeatStarted && !wasSliding;
+    ptr.directionalValue = value;
     ptr.value = value;
     ptr.flags = pointer_flags_of_kv(value);
     if (value.getKind() == KeyValue.Kind.Slider)
       startSliding(ptr, x, y, dx, dy, value);
+    else if (wasRepeating && !value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
+        && (ptr.flags & FLAG_P_LATCHABLE) == 0)
+    {}
+    else if (value.hasFlagsAny(KeyValue.FLAG_SPECIAL)
+        && (ptr.flags & FLAG_P_LATCHABLE) == 0)
+      stopLongPress(ptr);
     else
       restartLongPress(ptr);
     _handler.onPointerDown(value, true);
+  }
+
+  private void handleGestureChange(Pointer ptr)
+  {
+    if (!ptr.gesture.is_in_progress())
+    {
+      _handler.onPointerFlagsChanged(true);
+    }
+    else
+    {
+      ptr.value = apply_gesture(ptr, ptr.gesture.get_gesture());
+      restartLongPress(ptr);
+      ptr.flags = 0; // Special behaviors are ignored during a gesture.
+      _handler.onPointerFlagsChanged(true); // Vibrate
+    }
   }
 
   public void onTouchMove(float x, float y, int pointerId)
@@ -288,13 +310,17 @@ public final class Pointers implements Handler.Callback
       {
         double a = Math.atan2(dy, dx) + Math.PI;
         int direction = ((int)(a * 8 / Math.PI) + 12) % 16;
-        KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
-        if (new_value != null && !new_value.equals(ptr.value))
+        if (direction != ptr.lastDirection)
         {
-          ptr.sliding = null;
-          ptr.flags &= ~FLAG_P_SLIDING;
-          ptr.gesture.rebase_direction(direction);
-          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
+          ptr.lastDirection = direction;
+          KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
+          if (new_value != null && !new_value.equals(ptr.directionalValue))
+          {
+            ptr.sliding = null;
+            ptr.flags &= ~FLAG_P_SLIDING;
+            ptr.gesture.rebase_direction(direction);
+            selectDirectionalKey(ptr, x, y, dx, dy, new_value, true);
+          }
         }
       }
       if (ptr.sliding != null)
@@ -332,46 +358,28 @@ public final class Pointers implements Handler.Callback
       if (ptr.gesture == null)
       { // Gesture starts
         ptr.gesture = new Gesture(direction);
+        ptr.lastDirection = direction;
         KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
         if (new_value != null)
-          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
+          selectDirectionalKey(ptr, x, y, dx, dy, new_value, false);
       }
-      else if (ptr.gesture.get_gesture() == Gesture.Name.Swipe)
+      else
       {
-        KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
-        if (new_value != null && !new_value.equals(ptr.value))
+        boolean selected = false;
+        if (ptr.gesture.get_gesture() == Gesture.Name.Swipe
+            && direction != ptr.lastDirection)
         {
-          ptr.gesture.rebase_direction(direction);
-          selectDirectionalKey(ptr, x, y, dx, dy, new_value);
-        }
-        else if (ptr.gesture.changed_direction(direction))
-        { // Gesture changed state
-          if (!ptr.gesture.is_in_progress())
-          { // Gesture ended
-            _handler.onPointerFlagsChanged(true);
-          }
-          else
+          ptr.lastDirection = direction;
+          KeyValue new_value = getNearestKeyAtDirection(ptr, direction);
+          if (new_value != null && !new_value.equals(ptr.directionalValue))
           {
-            ptr.value = apply_gesture(ptr, ptr.gesture.get_gesture());
-            restartLongPress(ptr);
-            ptr.flags = 0; // Special behaviors are ignored during a gesture.
-            _handler.onPointerFlagsChanged(true); // Vibrate
+            ptr.gesture.rebase_direction(direction);
+            selectDirectionalKey(ptr, x, y, dx, dy, new_value, false);
+            selected = true;
           }
         }
-      }
-      else if (ptr.gesture.changed_direction(direction))
-      { // Gesture changed state
-        if (!ptr.gesture.is_in_progress())
-        { // Gesture ended
-          _handler.onPointerFlagsChanged(true);
-        }
-        else
-        {
-          ptr.value = apply_gesture(ptr, ptr.gesture.get_gesture());
-          restartLongPress(ptr);
-          ptr.flags = 0; // Special behaviors are ignored during a gesture.
-          _handler.onPointerFlagsChanged(true); // Vibrate
-        }
+        if (!selected && ptr.gesture.changed_direction(direction))
+          handleGestureChange(ptr);
       }
     }
   }
@@ -465,6 +473,7 @@ public final class Pointers implements Handler.Callback
   private void stopLongPress(Pointer ptr)
   {
     _longpress_handler.removeMessages(ptr.timeoutWhat);
+    ptr.repeatStarted = false;
   }
 
   private void restartLongPress(Pointer ptr)
@@ -500,6 +509,7 @@ public final class Pointers implements Handler.Callback
     // For every other keys, key-repeat
     if (_config.keyrepeat_enabled)
     {
+      ptr.repeatStarted = true;
       _handler.onPointerHold(kv, ptr.modifiers, VibratorCompat.Mode.NONE);
       _longpress_handler.sendEmptyMessageDelayed(ptr.timeoutWhat,
           _config.longPressInterval);
@@ -591,6 +601,12 @@ public final class Pointers implements Handler.Callback
     public Gesture gesture;
     /** Selected value with [modifiers] applied. */
     public KeyValue value;
+    /** Last key selected from a directional gesture, before long-press changes. */
+    public KeyValue directionalValue;
+    /** Last direction sector checked during the current press. */
+    public int lastDirection = -1;
+    /** Whether key-repeat has started for this pointer. */
+    public boolean repeatStarted;
     public float downX;
     public float downY;
     /** Modifier flags at the time the key was pressed. */
@@ -608,6 +624,9 @@ public final class Pointers implements Handler.Callback
       key = k;
       gesture = null;
       value = v;
+      directionalValue = null;
+      lastDirection = -1;
+      repeatStarted = false;
       downX = x;
       downY = y;
       modifiers = m;
