@@ -1,14 +1,26 @@
 package juloo.keyboard2;
 
+import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.preference.ListPreference;
+import android.preference.Preference;
+import android.provider.OpenableColumns;
+import android.widget.Toast;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceManager;
 
 public class SettingsActivity extends PreferenceActivity
 {
+  private static final int PICK_THEME_IMPORT = 501;
+  private static final int PICK_THEME_EXPORT = 502;
+  private ListPreference customThemePreference;
+  private String exportingThemeId;
   @Override
   public void onCreate(Bundle savedInstanceState)
   {
@@ -23,6 +35,80 @@ public class SettingsActivity extends PreferenceActivity
     }
     catch (Exception _e) { fallbackEncrypted(); return; }
     addPreferencesFromResource(R.xml.settings);
+    customThemePreference = (ListPreference)findPreference("custom_theme");
+    refreshThemeList();
+
+    findPreference("custom_theme_import").setOnPreferenceClickListener(
+        new Preference.OnPreferenceClickListener()
+        {
+          @Override
+          public boolean onPreferenceClick(Preference preference)
+          {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            startActivityForResult(intent, PICK_THEME_IMPORT);
+            return true;
+          }
+        });
+
+    findPreference("custom_theme_export").setOnPreferenceClickListener(
+        new Preference.OnPreferenceClickListener()
+        {
+          @Override
+          public boolean onPreferenceClick(Preference preference)
+          {
+            exportingThemeId = customThemePreference.getValue();
+            if (exportingThemeId == null || exportingThemeId.isEmpty())
+            {
+              Toast.makeText(SettingsActivity.this,
+                  R.string.theme_pack_select_before_export, Toast.LENGTH_SHORT).show();
+              return true;
+            }
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/zip");
+            intent.putExtra(Intent.EXTRA_TITLE, exportingThemeId + ".ukt");
+            startActivityForResult(intent, PICK_THEME_EXPORT);
+            return true;
+          }
+        });
+
+    findPreference("custom_theme_delete").setOnPreferenceClickListener(
+        new Preference.OnPreferenceClickListener()
+        {
+          @Override
+          public boolean onPreferenceClick(Preference preference)
+          {
+            final String selected = customThemePreference.getValue();
+            if (selected == null || selected.isEmpty())
+            {
+              Toast.makeText(SettingsActivity.this,
+                  R.string.theme_pack_select_before_delete, Toast.LENGTH_SHORT).show();
+              return true;
+            }
+            new AlertDialog.Builder(SettingsActivity.this)
+                .setTitle(R.string.theme_pack_delete_title)
+                .setMessage(R.string.theme_pack_delete_message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.theme_pack_delete, (dialog, which) ->
+                {
+                  try
+                  {
+                    ThemePack.delete(SettingsActivity.this, selected);
+                    if (selected.equals(customThemePreference.getValue()))
+                      customThemePreference.setValue("");
+                    refreshThemeList();
+                  }
+                  catch (Exception e)
+                  {
+                    showThemeError(e);
+                  }
+                })
+                .show();
+            return true;
+          }
+        });
 
     boolean foldableDevice = FoldStateTracker.isFoldableDevice(this);
     findPreference("margin_bottom_portrait_unfolded").setEnabled(foldableDevice);
@@ -31,6 +117,84 @@ public class SettingsActivity extends PreferenceActivity
     findPreference("horizontal_margin_landscape_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_unfolded").setEnabled(foldableDevice);
     findPreference("keyboard_height_landscape_unfolded").setEnabled(foldableDevice);
+  }
+
+  private void refreshThemeList()
+  {
+    if (customThemePreference == null)
+      return;
+    java.util.List<ThemePack.Info> themes = ThemePack.list(this);
+    CharSequence[] entries = new CharSequence[themes.size() + 1];
+    CharSequence[] values = new CharSequence[themes.size() + 1];
+    entries[0] = getString(R.string.theme_pack_use_builtin);
+    values[0] = "";
+    boolean selectedExists = customThemePreference.getValue() == null
+        || customThemePreference.getValue().isEmpty();
+    for (int i = 0; i < themes.size(); i++)
+    {
+      ThemePack.Info theme = themes.get(i);
+      entries[i + 1] = theme.name;
+      values[i + 1] = theme.id;
+      selectedExists |= theme.id.equals(customThemePreference.getValue());
+    }
+    customThemePreference.setEntries(entries);
+    customThemePreference.setEntryValues(values);
+    if (!selectedExists)
+      customThemePreference.setValue("");
+  }
+
+  @Override
+  protected void onActivityResult(int requestCode, int resultCode, Intent data)
+  {
+    super.onActivityResult(requestCode, resultCode, data);
+    if (resultCode != RESULT_OK || data == null || data.getData() == null)
+      return;
+    Uri uri = data.getData();
+    try
+    {
+      if (requestCode == PICK_THEME_IMPORT)
+      {
+        ThemePack.Info imported = ThemePack.importFromUri(
+            this, uri, getDisplayName(uri));
+        customThemePreference.setValue(imported.id);
+        refreshThemeList();
+        Toast.makeText(this, getString(R.string.theme_pack_imported, imported.name),
+            Toast.LENGTH_LONG).show();
+      }
+      else if (requestCode == PICK_THEME_EXPORT)
+      {
+        ThemePack.exportToUri(this, exportingThemeId, uri);
+        Toast.makeText(this, R.string.theme_pack_exported, Toast.LENGTH_LONG).show();
+      }
+    }
+    catch (Exception e)
+    {
+      showThemeError(e);
+    }
+  }
+
+  private String getDisplayName(Uri uri)
+  {
+    Cursor cursor = getContentResolver().query(uri,
+        new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null);
+    if (cursor == null)
+      return "";
+    try
+    {
+      if (cursor.moveToFirst())
+        return cursor.getString(0);
+    }
+    finally { cursor.close(); }
+    return "";
+  }
+
+  private void showThemeError(Exception error)
+  {
+    String message = error.getMessage();
+    if (message == null || message.isEmpty())
+      message = error.getClass().getSimpleName();
+    Toast.makeText(this, getString(R.string.theme_pack_error, message),
+        Toast.LENGTH_LONG).show();
   }
 
   void fallbackEncrypted()

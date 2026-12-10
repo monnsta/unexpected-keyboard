@@ -4,9 +4,12 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Canvas;
 import android.graphics.Insets;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build.VERSION;
 import android.util.AttributeSet;
@@ -54,6 +57,9 @@ public class Keyboard2View extends View
   private Theme.Computed _tc;
 
   private static RectF _tmpRect = new RectF();
+  private static RectF _backgroundRect = new RectF();
+  private static Path _keyClipPath = new Path();
+  private static Paint _keyTexturePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
 
   enum Vertical
   {
@@ -102,6 +108,11 @@ public class Keyboard2View extends View
     else
       uiFlags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
     setSystemUiVisibility(uiFlags);
+  }
+
+  public Theme getTheme()
+  {
+    return _theme;
   }
 
   public void setKeyboard(KeyboardData kw)
@@ -342,7 +353,17 @@ public class Keyboard2View extends View
   @Override
   protected void onDraw(Canvas canvas)
   {
-    if (_tc.keyboard_background_paint != null)
+    if (_theme.keyboardBackgroundImage != null)
+    {
+      _backgroundRect.set(0, 0, getWidth(), getHeight());
+      _keyTexturePaint.setAlpha(255);
+      canvas.drawBitmap(_theme.keyboardBackgroundImage, null,
+          _backgroundRect, _keyTexturePaint);
+    }
+    else
+      canvas.drawColor(_theme.colorKeyboard);
+
+    if (_theme.keyboardBackgroundImage == null && _tc.keyboard_background_paint != null)
     {
       canvas.drawRect(
               0,
@@ -404,7 +425,27 @@ public class Keyboard2View extends View
     float w = tc.border_width;
     float padding = w / 2.f;
     _tmpRect.set(x + padding, y + padding, x + keyW - padding, y + keyH - padding);
+    if (_theme.keyGradientStart != null && _theme.keyGradientEnd != null)
+    {
+      tc.bg_paint.setShader(new LinearGradient(x, y, x, y + keyH,
+          _theme.keyGradientStart, _theme.keyGradientEnd, Shader.TileMode.CLAMP));
+    }
+    else
+      tc.bg_paint.setShader(null);
     canvas.drawRoundRect(_tmpRect, r, r, tc.bg_paint);
+    tc.bg_paint.setShader(null);
+
+    if (_theme.keyBackgroundImage != null)
+    {
+      _keyClipPath.reset();
+      _keyClipPath.addRoundRect(_tmpRect, r, r, Path.Direction.CW);
+      canvas.save();
+      canvas.clipPath(_keyClipPath);
+      _keyTexturePaint.setAlpha(tc.bg_paint.getAlpha());
+      canvas.drawBitmap(_theme.keyBackgroundImage, null, _tmpRect, _keyTexturePaint);
+      canvas.restore();
+    }
+
     if (w > 0.f)
     {
       float overlap = r - r * 0.85f + w; // sin(45°)
@@ -456,8 +497,14 @@ public class Keyboard2View extends View
     if (kv == null)
       return;
     float textSize = scaleTextSize(kv, true);
-    Paint p = tc.label_paint(kv.hasFlagsAny(KeyValue.FLAG_KEY_FONT), labelColor(kv, isKeyDown, false), textSize);
-    canvas.drawText(kv.getString(), x, (keyH - p.ascent() - p.descent()) / 2f + y, p);
+    String label = kv.getString();
+    String icon = _theme.iconFor(label);
+    boolean isIcon = icon != null;
+    if (isIcon)
+      label = icon;
+    Paint p = tc.label_paint(kv.hasFlagsAny(KeyValue.FLAG_KEY_FONT), isIcon,
+        labelColor(kv, isKeyDown, false), textSize);
+    canvas.drawText(label, x, (keyH - p.ascent() - p.descent()) / 2f + y, p);
   }
 
   private void drawSubLabel(Canvas canvas, KeyValue kv, float x, float y,
@@ -470,7 +517,13 @@ public class Keyboard2View extends View
     if (kv == null)
       return;
     float textSize = scaleTextSize(kv, false);
-    Paint p = tc.sublabel_paint(kv.hasFlagsAny(KeyValue.FLAG_KEY_FONT), labelColor(kv, isKeyDown, true), textSize, a);
+    String label = kv.getString();
+    String icon = _theme.iconFor(label);
+    boolean isIcon = icon != null;
+    if (isIcon)
+      label = icon;
+    Paint p = tc.sublabel_paint(kv.hasFlagsAny(KeyValue.FLAG_KEY_FONT), isIcon,
+        labelColor(kv, isKeyDown, true), textSize, a);
     float subPadding = _config.keyPadding;
     if (v == Vertical.CENTER)
       y += (keyH - p.ascent() - p.descent()) / 2f;
@@ -480,10 +533,9 @@ public class Keyboard2View extends View
       x += keyW / 2f;
     else
       x += (a == Paint.Align.LEFT) ? subPadding : keyW - subPadding;
-    String label = kv.getString();
     int label_len = label.length();
     // Limit the label of string keys to 3 characters
-    if (label_len > 3 && kv.getKind() == KeyValue.Kind.String)
+    if (!isIcon && label_len > 3 && kv.getKind() == KeyValue.Kind.String)
       label_len = 3;
     canvas.drawText(label, 0, label_len, x, y, p);
   }

@@ -12,6 +12,19 @@ import android.util.AttributeSet;
 public class Theme
 {
   // Key colors
+  public final int colorKeyboard;
+  public final int colorSuggestionsBackground;
+  public final int colorSuggestionsLabel;
+  public final int colorSuggestionsSecondaryLabel;
+  public final Integer keyGradientStart;
+  public final Integer keyGradientEnd;
+  public final ThemePack customPack;
+  public final android.graphics.Bitmap keyboardBackgroundImage;
+  public final android.graphics.Bitmap keyBackgroundImage;
+  public final Typeface labelFont;
+  public final Typeface subLabelFont;
+  public final Typeface specialFont;
+  public final Typeface iconFont;
   public final int colorKey;
   public final int colorKeyActivated;
   public final int colorKeyAction;
@@ -48,36 +61,110 @@ public class Theme
   public Theme(Context context, AttributeSet attrs)
   {
     getKeyFont(context); // _key_font will be accessed
+    Config config = Config.globalConfig();
+    customPack = config == null ? null : ThemePack.load(context, config.customTheme);
+    labelFont = customPack == null ? null : customPack.labelFont;
+    subLabelFont = customPack == null ? null : customPack.subLabelFont;
+    specialFont = customPack == null ? null : customPack.specialFont;
+    iconFont = customPack == null ? null : customPack.iconFont;
+    keyboardBackgroundImage = customPack == null ? null : customPack.keyboardBackgroundImage;
+    keyBackgroundImage = customPack == null ? null : customPack.keyBackgroundImage;
+    keyGradientStart = customPack == null ? null : customPack.keyGradientStart;
+    keyGradientEnd = customPack == null ? null : customPack.keyGradientEnd;
     TypedArray s = context.getTheme().obtainStyledAttributes(attrs, R.styleable.keyboard, 0, 0);
-    hasKeyboardGradient = s.hasValue(R.styleable.keyboard_keyboardGradientStart) && s.hasValue(R.styleable.keyboard_keyboardGradientEnd);
-    keyboardGradientStart = s.getColor(R.styleable.keyboard_keyboardGradientStart, 0);
-    keyboardGradientEnd = s.getColor(R.styleable.keyboard_keyboardGradientEnd, 0);
-    colorKey = s.getColor(R.styleable.keyboard_colorKey, 0);
-    colorKeyActivated = s.getColor(R.styleable.keyboard_colorKeyActivated, 0);
-    colorKeyAction = s.getColor(R.styleable.keyboard_colorKeyAction, colorKey);
-    colorKeySpaceBar = s.getColor(R.styleable.keyboard_colorKeySpaceBar, colorKey);
-    // colorKeyboard = s.getColor(R.styleable.keyboard_colorKeyboard, 0);
-    colorNavBar = s.getColor(R.styleable.keyboard_navigationBarColor, 0);
-    isLightNavBar = s.getBoolean(R.styleable.keyboard_windowLightNavigationBar, false);
-    labelColor = s.getColor(R.styleable.keyboard_colorLabel, 0);
-    activatedColor = s.getColor(R.styleable.keyboard_colorLabelActivated, 0);
-    pressedColor = s.getColor(R.styleable.keyboard_colorLabelPressed, labelColor);
-    lockedColor = s.getColor(R.styleable.keyboard_colorLabelLocked, 0);
-    subLabelColor = s.getColor(R.styleable.keyboard_colorSubLabel, 0);
-    secondaryLabelColor = adjustLight(labelColor,
-        s.getFloat(R.styleable.keyboard_secondaryDimming, 0.25f));
-    greyedLabelColor = adjustLight(labelColor,
-        s.getFloat(R.styleable.keyboard_greyedDimming, 0.5f));
-    keyBorderRadius = s.getDimension(R.styleable.keyboard_keyBorderRadius, 0);
-    keyBorderWidth = s.getDimension(R.styleable.keyboard_keyBorderWidth, 0);
-    keyBorderWidthActivated = s.getDimension(R.styleable.keyboard_keyBorderWidthActivated, 0);
-    keyBorderWidthAction = s.getDimension(R.styleable.keyboard_keyBorderWidthAction, 0);
-    keyBorderWidthSpaceBar = s.getDimension(R.styleable.keyboard_keyBorderWidthSpaceBar, 0);
-    keyBorderColorLeft = s.getColor(R.styleable.keyboard_keyBorderColorLeft, colorKey);
-    keyBorderColorTop = s.getColor(R.styleable.keyboard_keyBorderColorTop, colorKey);
-    keyBorderColorRight = s.getColor(R.styleable.keyboard_keyBorderColorRight, colorKey);
-    keyBorderColorBottom = s.getColor(R.styleable.keyboard_keyBorderColorBottom, colorKey);
+    hasKeyboardGradient = customPack != null
+        && customPack.keyboardGradientStart != null
+        && customPack.keyboardGradientEnd != null
+        || s.hasValue(R.styleable.keyboard_keyboardGradientStart)
+        && s.hasValue(R.styleable.keyboard_keyboardGradientEnd);
+    keyboardGradientStart = customPack != null && customPack.keyboardGradientStart != null
+        ? customPack.keyboardGradientStart
+        : s.getColor(R.styleable.keyboard_keyboardGradientStart, 0);
+    keyboardGradientEnd = customPack != null && customPack.keyboardGradientEnd != null
+        ? customPack.keyboardGradientEnd
+        : s.getColor(R.styleable.keyboard_keyboardGradientEnd, 0);
+    colorKeyboard = customPack != null && customPack.keyboardBackground != null
+        ? customPack.keyboardBackground
+        : s.getColor(R.styleable.keyboard_colorKeyboard, 0);
+    colorKey = customPack != null && customPack.keyBackgroundColor != null
+        ? customPack.keyBackgroundColor
+        : s.getColor(R.styleable.keyboard_colorKey, 0);
+    colorKeyActivated = customPack != null && customPack.keyPressedBackground != null
+        ? customPack.keyPressedBackground
+        : s.getColor(R.styleable.keyboard_colorKeyActivated, 0);
+    colorKeyAction = customPack != null && customPack.actionKeyBackground != null
+        ? customPack.actionKeyBackground
+        : s.getColor(R.styleable.keyboard_colorKeyAction, colorKey);
+    colorKeySpaceBar = customPack != null && customPack.spacebarBackground != null
+        ? customPack.spacebarBackground
+        : s.getColor(R.styleable.keyboard_colorKeySpaceBar, colorKey);
+    colorNavBar = customPack != null && customPack.navigationBarColor != null
+        ? customPack.navigationBarColor
+        : s.getColor(R.styleable.keyboard_navigationBarColor, colorKeyboard);
+    isLightNavBar = customPack != null && customPack.lightNavigationBar != null
+        ? customPack.lightNavigationBar.booleanValue()
+        : s.getBoolean(R.styleable.keyboard_windowLightNavigationBar, false);
+    labelColor = customPack != null && customPack.labelColor != null
+        ? customPack.labelColor : s.getColor(R.styleable.keyboard_colorLabel, 0);
+    activatedColor = customPack != null && customPack.activatedLabelColor != null
+        ? customPack.activatedLabelColor
+        : s.getColor(R.styleable.keyboard_colorLabelActivated, 0);
+    pressedColor = customPack != null && customPack.pressedLabelColor != null
+        ? customPack.pressedLabelColor
+        : s.getColor(R.styleable.keyboard_colorLabelPressed, labelColor);
+    lockedColor = customPack != null && customPack.lockedLabelColor != null
+        ? customPack.lockedLabelColor
+        : s.getColor(R.styleable.keyboard_colorLabelLocked, 0);
+    subLabelColor = customPack != null && customPack.subLabelColor != null
+        ? customPack.subLabelColor
+        : s.getColor(R.styleable.keyboard_colorSubLabel, 0);
+    secondaryLabelColor = customPack != null && customPack.secondaryLabelColor != null
+        ? customPack.secondaryLabelColor
+        : adjustLight(labelColor, s.getFloat(R.styleable.keyboard_secondaryDimming, 0.25f));
+    greyedLabelColor = customPack != null && customPack.greyedLabelColor != null
+        ? customPack.greyedLabelColor
+        : adjustLight(labelColor, s.getFloat(R.styleable.keyboard_greyedDimming, 0.5f));
+    float density = context.getResources().getDisplayMetrics().density;
+    keyBorderRadius = customPack != null && customPack.borderRadiusDp != null
+        ? customPack.borderRadiusDp * density
+        : s.getDimension(R.styleable.keyboard_keyBorderRadius, 0);
+    keyBorderWidth = customPack != null && customPack.borderWidthDp != null
+        ? customPack.borderWidthDp * density
+        : s.getDimension(R.styleable.keyboard_keyBorderWidth, 0);
+    keyBorderWidthActivated = customPack != null && customPack.pressedBorderWidthDp != null
+        ? customPack.pressedBorderWidthDp * density
+        : s.getDimension(R.styleable.keyboard_keyBorderWidthActivated, 0);
+    keyBorderWidthAction = customPack != null && customPack.actionBorderWidthDp != null
+        ? customPack.actionBorderWidthDp * density
+        : s.getDimension(R.styleable.keyboard_keyBorderWidthAction, 0);
+    keyBorderWidthSpaceBar = customPack != null && customPack.spacebarBorderWidthDp != null
+        ? customPack.spacebarBorderWidthDp * density
+        : s.getDimension(R.styleable.keyboard_keyBorderWidthSpaceBar, 0);
+    keyBorderColorLeft = customPack != null && customPack.borderLeftColor != null
+        ? customPack.borderLeftColor
+        : s.getColor(R.styleable.keyboard_keyBorderColorLeft, colorKey);
+    keyBorderColorTop = customPack != null && customPack.borderTopColor != null
+        ? customPack.borderTopColor
+        : s.getColor(R.styleable.keyboard_keyBorderColorTop, colorKey);
+    keyBorderColorRight = customPack != null && customPack.borderRightColor != null
+        ? customPack.borderRightColor
+        : s.getColor(R.styleable.keyboard_keyBorderColorRight, colorKey);
+    keyBorderColorBottom = customPack != null && customPack.borderBottomColor != null
+        ? customPack.borderBottomColor
+        : s.getColor(R.styleable.keyboard_keyBorderColorBottom, colorKey);
+    colorSuggestionsBackground = customPack != null && customPack.suggestionsBackground != null
+        ? customPack.suggestionsBackground : colorKeyboard;
+    colorSuggestionsLabel = customPack != null && customPack.suggestionsLabelColor != null
+        ? customPack.suggestionsLabelColor : labelColor;
+    colorSuggestionsSecondaryLabel =
+        customPack != null && customPack.suggestionsSecondaryLabelColor != null
+        ? customPack.suggestionsSecondaryLabelColor : subLabelColor;
     s.recycle();
+  }
+
+  public String iconFor(String label)
+  {
+    return customPack == null ? null : customPack.icons.get(label);
   }
 
   /** Interpolate the 'value' component toward its opposite by 'alpha'. */
@@ -142,7 +229,7 @@ public class Theme
       key_space_bar = new Key(theme, config, keyWidth, false, KeyboardData.Key.Role.Space_bar);
       key_activated = new Key(theme, config, keyWidth, true, KeyboardData.Key.Role.Normal);
       key_suggestion = new Key(theme, config, keyWidth, false, KeyboardData.Key.Role.Suggestion);
-      indication_paint = init_label_paint(config, null);
+      indication_paint = init_label_paint(config, theme.subLabelFont);
       indication_paint.setColor(theme.subLabelColor);
     }
 
@@ -176,6 +263,8 @@ public class Theme
       final Paint _special_label_paint;
       final Paint _sublabel_paint;
       final Paint _special_sublabel_paint;
+      final Paint _icon_label_paint;
+      final Paint _icon_sublabel_paint;
       final int _label_alpha_bits;
 
       public Key(Theme theme, Config config, float keyWidth, boolean activated,
@@ -217,24 +306,34 @@ public class Theme
         border_top_paint = init_border_paint(config, border_width, theme.keyBorderColorTop);
         border_right_paint = init_border_paint(config, border_width, theme.keyBorderColorRight);
         border_bottom_paint = init_border_paint(config, border_width, theme.keyBorderColorBottom);
-        _label_paint = init_label_paint(config, null);
-        _special_label_paint = init_label_paint(config, _key_font);
-        _sublabel_paint = init_label_paint(config, null);
-        _special_sublabel_paint = init_label_paint(config, _key_font);
+        _label_paint = init_label_paint(config, theme.labelFont);
+        _special_label_paint = init_label_paint(config,
+            theme.specialFont == null ? _key_font : theme.specialFont);
+        _sublabel_paint = init_label_paint(config, theme.subLabelFont);
+        _special_sublabel_paint = init_label_paint(config,
+            theme.specialFont == null ? _key_font : theme.specialFont);
+        Typeface iconTypeface = theme.iconFont != null ? theme.iconFont
+            : (theme.specialFont != null ? theme.specialFont : _key_font);
+        _icon_label_paint = init_label_paint(config, iconTypeface);
+        _icon_sublabel_paint = init_label_paint(config, iconTypeface);
         _label_alpha_bits = (config.labelBrightness & 0xFF) << 24;
       }
 
-      public Paint label_paint(boolean special_font, int color, float text_size)
+      public Paint label_paint(boolean special_font, boolean icon_font,
+          int color, float text_size)
       {
-        Paint p = special_font ? _special_label_paint : _label_paint;
+        Paint p = icon_font ? _icon_label_paint
+            : (special_font ? _special_label_paint : _label_paint);
         p.setColor((color & 0x00FFFFFF) | _label_alpha_bits);
         p.setTextSize(text_size);
         return p;
       }
 
-      public Paint sublabel_paint(boolean special_font, int color, float text_size, Paint.Align align)
+      public Paint sublabel_paint(boolean special_font, boolean icon_font,
+          int color, float text_size, Paint.Align align)
       {
-        Paint p = special_font ? _special_sublabel_paint : _sublabel_paint;
+        Paint p = icon_font ? _icon_sublabel_paint
+            : (special_font ? _special_sublabel_paint : _sublabel_paint);
         p.setColor((color & 0x00FFFFFF) | _label_alpha_bits);
         p.setTextSize(text_size);
         p.setTextAlign(align);

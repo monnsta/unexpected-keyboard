@@ -36,6 +36,10 @@ Usage: to apply the symbols located in the corners of each key, slide your finge
 | --- | --- | --- |
 | <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Screenshot-4" /> | <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Screenshot-5" /> | <img src="/fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Screenshot-6" /> |
 
+## Custom themes
+
+Create and import appearance packs for colors, key shapes, fonts, icons, and background textures. See [Theme packs](docs/THEME_PACKS.md) for the format and example.
+
 ## Help translate the application
 
 Improve the application translations [using Weblate](https://hosted.weblate.org/engage/unexpected-keyboard/).

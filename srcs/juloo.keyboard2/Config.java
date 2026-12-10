@@ -68,6 +68,7 @@ public final class Config
   public boolean double_tap_lock_shift;
   public float characterSize; // Ratio
   public int theme; // Values are R.style.*
+  public String customTheme;
   public boolean autocapitalisation;
   public KeyValue change_method_key_replacement;
   public NumberLayout selected_number_layout;
@@ -191,6 +192,7 @@ public final class Config
       _prefs.getFloat("character_size", 1.15f)
       * characterSizeScale;
     theme = getThemeId(res, _prefs.getString("theme", ""));
+    customTheme = _prefs.getString("custom_theme", "");
     autocapitalisation = _prefs.getBoolean("autocapitalisation", true);
     change_method_key_replacement = get_change_method_key_replacement(_prefs);
     extra_keys_param = ExtraKeysPreference.get_extra_keys(_prefs);

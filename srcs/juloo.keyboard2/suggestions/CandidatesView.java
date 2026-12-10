@@ -115,6 +115,21 @@ public class CandidatesView extends LinearLayout
           sd.get_display_name(config.current_dictionary_name));
   }
 
+  public void apply_theme(juloo.keyboard2.Theme theme)
+  {
+    setBackgroundColor(theme.colorSuggestionsBackground);
+    for (int i = 0; i < NUM_CANDIDATES; i++)
+    {
+      TextView view = _item_views[i];
+      view.setTextColor(theme.colorSuggestionsLabel);
+      if (theme.labelFont != null)
+        view.setTypeface(theme.labelFont);
+    }
+    _lang_name_view.setTextColor(theme.colorSuggestionsSecondaryLabel);
+    if (theme.subLabelFont != null)
+      _lang_name_view.setTypeface(theme.subLabelFont);
+  }
+
   /** Set the height of the suggestion row and the text size. */
   void set_sizes(Config config)
   {
