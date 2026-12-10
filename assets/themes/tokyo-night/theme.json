@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "description": "Tokyo Night color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#1A1B26",
+    "keyBackground": "#24283B",
+    "keyPressedBackground": "#343A54",
+    "actionKeyBackground": "#24283B",
+    "spacebarBackground": "#24283B",
+    "label": "#C0CAF5",
+    "pressedLabel": "#C0CAF5",
+    "activatedLabel": "#7AA2F7",
+    "lockedLabel": "#9ECE6A",
+    "subLabel": "#414868",
+    "borderLeft": "#414868",
+    "borderTop": "#414868",
+    "borderRight": "#414868",
+    "borderBottom": "#414868",
+    "navigationBar": "#1A1B26",
+    "suggestionsBackground": "#1A1B26",
+    "suggestionsLabel": "#C0CAF5",
+    "suggestionsSecondaryLabel": "#414868",
+    "emojiButtonBackground": "#24283B",
+    "emojiButtonText": "#C0CAF5",
+    "emojiGridText": "#C0CAF5",
+    "clipboardDivider": "#414868"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

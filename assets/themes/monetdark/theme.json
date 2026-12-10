@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "monetdark",
+  "name": "Monet (Dark)",
+  "description": "Migrated from the original Monet (Dark) keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#1b1b1b",
+    "keyBackground": "#333333",
+    "keyPressedBackground": "#1b1b1b",
+    "actionKeyBackground": "#3d3d3d",
+    "label": "#ffffff",
+    "activatedLabel": "#3399ff",
+    "lockedLabel": "#33ccff",
+    "subLabel": "#cccccc",
+    "navigationBar": "#1b1b1b",
+    "emojiButtonBackground": "#1b1b1b",
+    "emojiButtonText": "#ffffff",
+    "emojiGridText": "#1b1b1b",
+    "clipboardDivider": "#333333",
+    "spacebarBackground": "#333333",
+    "pressedLabel": "#ffffff",
+    "borderLeft": "#333333",
+    "borderTop": "#333333",
+    "borderRight": "#333333",
+    "borderBottom": "#333333",
+    "suggestionsBackground": "#1b1b1b",
+    "suggestionsLabel": "#ffffff",
+    "suggestionsSecondaryLabel": "#cccccc"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false,
+  "systemPalette": "monet-dark"
+}

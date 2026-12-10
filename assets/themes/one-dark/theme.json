@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "one-dark",
+  "name": "One Dark",
+  "description": "One Dark color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#282C34",
+    "keyBackground": "#353B45",
+    "keyPressedBackground": "#3E4451",
+    "actionKeyBackground": "#353B45",
+    "spacebarBackground": "#353B45",
+    "label": "#ABB2BF",
+    "pressedLabel": "#ABB2BF",
+    "activatedLabel": "#61AFEF",
+    "lockedLabel": "#98C379",
+    "subLabel": "#4B5263",
+    "borderLeft": "#4B5263",
+    "borderTop": "#4B5263",
+    "borderRight": "#4B5263",
+    "borderBottom": "#4B5263",
+    "navigationBar": "#282C34",
+    "suggestionsBackground": "#282C34",
+    "suggestionsLabel": "#ABB2BF",
+    "suggestionsSecondaryLabel": "#4B5263",
+    "emojiButtonBackground": "#353B45",
+    "emojiButtonText": "#ABB2BF",
+    "emojiGridText": "#ABB2BF",
+    "clipboardDivider": "#4B5263"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "rosepine",
+  "name": "Rosé Pine",
+  "description": "Migrated from the original Rosé Pine keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#191724",
+    "keyBackground": "#26233a",
+    "keyPressedBackground": "#403d52",
+    "actionKeyBackground": "#2a2740",
+    "spacebarBackground": "#2e2b47",
+    "label": "#e0def4",
+    "activatedLabel": "#c4a7e7",
+    "lockedLabel": "#31748f",
+    "subLabel": "#6e6a86",
+    "borderLeft": "#6e6a86",
+    "borderTop": "#6e6a86",
+    "borderRight": "#6e6a86",
+    "borderBottom": "#6e6a86",
+    "navigationBar": "#191724",
+    "emojiButtonBackground": "#26233a",
+    "emojiButtonText": "#e0def4",
+    "emojiGridText": "#e0def4",
+    "clipboardDivider": "#26233a",
+    "pressedLabel": "#e0def4",
+    "suggestionsBackground": "#191724",
+    "suggestionsLabel": "#e0def4",
+    "suggestionsSecondaryLabel": "#6e6a86"
+  },
+  "shape": {
+    "borderRadiusDp": 1,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 1,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

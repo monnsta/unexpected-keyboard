@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "gruvbox-dark",
+  "name": "Gruvbox Dark",
+  "description": "Gruvbox Dark color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#282828",
+    "keyBackground": "#3C3836",
+    "keyPressedBackground": "#504945",
+    "actionKeyBackground": "#3C3836",
+    "spacebarBackground": "#3C3836",
+    "label": "#EBDBB2",
+    "pressedLabel": "#EBDBB2",
+    "activatedLabel": "#FABD2F",
+    "lockedLabel": "#83A598",
+    "subLabel": "#665C54",
+    "borderLeft": "#665C54",
+    "borderTop": "#665C54",
+    "borderRight": "#665C54",
+    "borderBottom": "#665C54",
+    "navigationBar": "#282828",
+    "suggestionsBackground": "#282828",
+    "suggestionsLabel": "#EBDBB2",
+    "suggestionsSecondaryLabel": "#665C54",
+    "emojiButtonBackground": "#3C3836",
+    "emojiButtonText": "#EBDBB2",
+    "emojiGridText": "#EBDBB2",
+    "clipboardDivider": "#665C54"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

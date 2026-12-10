@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "dark",
+  "name": "Dark",
+  "description": "Migrated from the original Dark keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#1b1b1b",
+    "keyBackground": "#333333",
+    "keyPressedBackground": "#1b1b1b",
+    "actionKeyBackground": "#262626",
+    "spacebarBackground": "#2b2b2b",
+    "label": "#ffffff",
+    "activatedLabel": "#3399ff",
+    "lockedLabel": "#33cc33",
+    "subLabel": "#cccccc",
+    "borderBottom": "#404040",
+    "navigationBar": "#1b1b1b",
+    "emojiButtonBackground": "#202020",
+    "emojiButtonText": "#ffffff",
+    "emojiGridText": "#ffffff",
+    "clipboardDivider": "#333333",
+    "pressedLabel": "#ffffff",
+    "borderLeft": "#333333",
+    "borderTop": "#333333",
+    "borderRight": "#333333",
+    "suggestionsBackground": "#1b1b1b",
+    "suggestionsLabel": "#ffffff",
+    "suggestionsSecondaryLabel": "#cccccc"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 1.2,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

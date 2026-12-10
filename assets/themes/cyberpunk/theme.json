@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "cyberpunk",
+  "name": "Cyberpunk",
+  "description": "Cyberpunk color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#160F24",
+    "keyBackground": "#271638",
+    "keyPressedBackground": "#3A1E4D",
+    "actionKeyBackground": "#271638",
+    "spacebarBackground": "#271638",
+    "label": "#F5E8FF",
+    "pressedLabel": "#F5E8FF",
+    "activatedLabel": "#FF4FD8",
+    "lockedLabel": "#55F2E5",
+    "subLabel": "#613C70",
+    "borderLeft": "#613C70",
+    "borderTop": "#613C70",
+    "borderRight": "#613C70",
+    "borderBottom": "#613C70",
+    "navigationBar": "#160F24",
+    "suggestionsBackground": "#160F24",
+    "suggestionsLabel": "#F5E8FF",
+    "suggestionsSecondaryLabel": "#613C70",
+    "emojiButtonBackground": "#271638",
+    "emojiButtonText": "#F5E8FF",
+    "emojiGridText": "#F5E8FF",
+    "clipboardDivider": "#613C70"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

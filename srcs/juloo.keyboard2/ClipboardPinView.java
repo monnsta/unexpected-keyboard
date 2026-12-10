@@ -2,6 +2,8 @@ package juloo.keyboard2;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.util.AttributeSet;
@@ -25,6 +27,7 @@ public final class ClipboardPinView extends NonScrollListView
   List<String> _entries;
   ClipboardPinEntriesAdapter _adapter;
   SharedPreferences _persist_store;
+  Theme _theme;
 
   public ClipboardPinView(Context ctx, AttributeSet attrs)
   {
@@ -41,6 +44,14 @@ public final class ClipboardPinView extends NonScrollListView
     catch (Exception _e) {}
     _adapter = this.new ClipboardPinEntriesAdapter();
     setAdapter(_adapter);
+  }
+
+  public void applyTheme(Theme theme)
+  {
+    _theme = theme;
+    setDivider(new ColorDrawable(theme.clipboardDividerColor));
+    setDividerHeight(theme.clipboardDividerHeight);
+    _adapter.notifyDataSetChanged();
   }
 
   /** Pin a clipboard and persist the change. */
@@ -111,8 +122,16 @@ public final class ClipboardPinView extends NonScrollListView
     {
       if (v == null)
         v = View.inflate(getContext(), R.layout.clipboard_pin_entry, null);
-      ((TextView)v.findViewById(R.id.clipboard_pin_text))
-        .setText(_entries.get(pos));
+      TextView text = (TextView)v.findViewById(R.id.clipboard_pin_text);
+      text.setText(_entries.get(pos));
+      if (_theme != null)
+      {
+        text.setTextColor(_theme.labelColor);
+        v.findViewById(R.id.clipboard_pin_paste)
+            .setBackgroundTintList(ColorStateList.valueOf(_theme.labelColor));
+        v.findViewById(R.id.clipboard_pin_remove)
+            .setBackgroundTintList(ColorStateList.valueOf(_theme.labelColor));
+      }
       v.findViewById(R.id.clipboard_pin_paste).setOnClickListener(
           new View.OnClickListener()
           {

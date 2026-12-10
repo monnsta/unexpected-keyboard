@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "oceanic",
+  "name": "Oceanic",
+  "description": "Oceanic color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#0F202A",
+    "keyBackground": "#19313D",
+    "keyPressedBackground": "#244653",
+    "actionKeyBackground": "#19313D",
+    "spacebarBackground": "#19313D",
+    "label": "#D5E8EF",
+    "pressedLabel": "#D5E8EF",
+    "activatedLabel": "#58B8C9",
+    "lockedLabel": "#82C6A8",
+    "subLabel": "#31505D",
+    "borderLeft": "#31505D",
+    "borderTop": "#31505D",
+    "borderRight": "#31505D",
+    "borderBottom": "#31505D",
+    "navigationBar": "#0F202A",
+    "suggestionsBackground": "#0F202A",
+    "suggestionsLabel": "#D5E8EF",
+    "suggestionsSecondaryLabel": "#31505D",
+    "emojiButtonBackground": "#19313D",
+    "emojiButtonText": "#D5E8EF",
+    "emojiGridText": "#D5E8EF",
+    "clipboardDivider": "#31505D"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

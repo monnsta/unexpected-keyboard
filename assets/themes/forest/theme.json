@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "forest",
+  "name": "Forest",
+  "description": "Forest color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#172A24",
+    "keyBackground": "#244137",
+    "keyPressedBackground": "#315448",
+    "actionKeyBackground": "#244137",
+    "spacebarBackground": "#244137",
+    "label": "#E1F0E8",
+    "pressedLabel": "#E1F0E8",
+    "activatedLabel": "#74C69D",
+    "lockedLabel": "#B7E4C7",
+    "subLabel": "#466B57",
+    "borderLeft": "#466B57",
+    "borderTop": "#466B57",
+    "borderRight": "#466B57",
+    "borderBottom": "#466B57",
+    "navigationBar": "#172A24",
+    "suggestionsBackground": "#172A24",
+    "suggestionsLabel": "#E1F0E8",
+    "suggestionsSecondaryLabel": "#466B57",
+    "emojiButtonBackground": "#244137",
+    "emojiButtonText": "#E1F0E8",
+    "emojiGridText": "#E1F0E8",
+    "clipboardDivider": "#466B57"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

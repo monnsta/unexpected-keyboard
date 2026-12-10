@@ -1,0 +1,40 @@
+{
+  "formatVersion": 1,
+  "id": "aurora",
+  "name": "Aurora",
+  "description": "A cool blue theme with soft rounded keys.",
+  "colors": {
+    "keyboardBackground": "#101827",
+    "keyboardGradientStart": "#17243A",
+    "keyboardGradientEnd": "#0C1422",
+    "keyBackground": "#26364D",
+    "keyPressedBackground": "#4B789D",
+    "actionKeyBackground": "#365B78",
+    "spacebarBackground": "#1D2B40",
+    "label": "#F2F6FC",
+    "pressedLabel": "#FFFFFF",
+    "activatedLabel": "#B7E3FF",
+    "lockedLabel": "#9CC9E8",
+    "subLabel": "#A7B8CC",
+    "secondaryLabel": "#91A7BF",
+    "greyedLabel": "#64758A",
+    "borderLeft": "#1C2A3D",
+    "borderTop": "#40536C",
+    "borderRight": "#18263A",
+    "borderBottom": "#18263A",
+    "navigationBar": "#0C1422",
+    "suggestionsBackground": "#152238",
+    "suggestionsLabel": "#F2F6FC",
+    "suggestionsSecondaryLabel": "#A7B8CC",
+    "keyGradientStart": "#30435C",
+    "keyGradientEnd": "#202F45"
+  },
+  "shape": {
+    "borderRadiusDp": 8,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 1.5,
+    "actionBorderWidthDp": 1,
+    "spacebarBorderWidthDp": 1
+  },
+  "lightNavigationBar": false
+}

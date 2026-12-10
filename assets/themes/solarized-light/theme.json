@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "solarized-light",
+  "name": "Solarized Light",
+  "description": "Solarized Light color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#FDF6E3",
+    "keyBackground": "#EEE8D5",
+    "keyPressedBackground": "#E4DDC8",
+    "actionKeyBackground": "#EEE8D5",
+    "spacebarBackground": "#EEE8D5",
+    "label": "#586E75",
+    "pressedLabel": "#586E75",
+    "activatedLabel": "#268BD2",
+    "lockedLabel": "#859900",
+    "subLabel": "#D6CFBC",
+    "borderLeft": "#D6CFBC",
+    "borderTop": "#D6CFBC",
+    "borderRight": "#D6CFBC",
+    "borderBottom": "#D6CFBC",
+    "navigationBar": "#FDF6E3",
+    "suggestionsBackground": "#FDF6E3",
+    "suggestionsLabel": "#586E75",
+    "suggestionsSecondaryLabel": "#D6CFBC",
+    "emojiButtonBackground": "#EEE8D5",
+    "emojiButtonText": "#586E75",
+    "emojiGridText": "#586E75",
+    "clipboardDivider": "#D6CFBC"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "lavender",
+  "name": "Lavender",
+  "description": "Lavender color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#F3EFFA",
+    "keyBackground": "#E5DDF2",
+    "keyPressedBackground": "#D9CCE9",
+    "actionKeyBackground": "#E5DDF2",
+    "spacebarBackground": "#E5DDF2",
+    "label": "#51445E",
+    "pressedLabel": "#51445E",
+    "activatedLabel": "#8E6CCB",
+    "lockedLabel": "#5F9D84",
+    "subLabel": "#C5B5DF",
+    "borderLeft": "#C5B5DF",
+    "borderTop": "#C5B5DF",
+    "borderRight": "#C5B5DF",
+    "borderBottom": "#C5B5DF",
+    "navigationBar": "#F3EFFA",
+    "suggestionsBackground": "#F3EFFA",
+    "suggestionsLabel": "#51445E",
+    "suggestionsSecondaryLabel": "#C5B5DF",
+    "emojiButtonBackground": "#E5DDF2",
+    "emojiButtonText": "#51445E",
+    "emojiGridText": "#51445E",
+    "clipboardDivider": "#C5B5DF"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

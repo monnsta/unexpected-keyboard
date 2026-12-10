@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "desert",
+  "name": "Desert",
+  "description": "Migrated from the original Desert keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#ffe0b2",
+    "keyBackground": "#fff3e0",
+    "keyPressedBackground": "#ffcc80",
+    "actionKeyBackground": "#ffe9c6",
+    "spacebarBackground": "#ffedd0",
+    "label": "#000000",
+    "activatedLabel": "#ffffff",
+    "lockedLabel": "#e65100",
+    "subLabel": "#333333",
+    "borderLeft": "#000000",
+    "borderTop": "#000000",
+    "borderRight": "#000000",
+    "borderBottom": "#000000",
+    "navigationBar": "#ffe0b2",
+    "emojiButtonBackground": "#ffcc80",
+    "emojiButtonText": "#000000",
+    "emojiGridText": "#000000",
+    "clipboardDivider": "#fff3e0",
+    "pressedLabel": "#000000",
+    "suggestionsBackground": "#ffe0b2",
+    "suggestionsLabel": "#000000",
+    "suggestionsSecondaryLabel": "#333333"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}

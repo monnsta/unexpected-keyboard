@@ -1,0 +1,43 @@
+{
+  "formatVersion": 1,
+  "id": "nord",
+  "name": "Nord",
+  "description": "Nord color palette for Unexpected Keyboard.",
+  "colors": {
+    "keyboardBackground": "#2E3440",
+    "keyBackground": "#3B4252",
+    "keyPressedBackground": "#434C5E",
+    "actionKeyBackground": "#3B4252",
+    "spacebarBackground": "#3B4252",
+    "label": "#D8DEE9",
+    "pressedLabel": "#D8DEE9",
+    "activatedLabel": "#88C0D0",
+    "lockedLabel": "#81A1C1",
+    "subLabel": "#4C566A",
+    "borderLeft": "#4C566A",
+    "borderTop": "#4C566A",
+    "borderRight": "#4C566A",
+    "borderBottom": "#4C566A",
+    "navigationBar": "#2E3440",
+    "suggestionsBackground": "#2E3440",
+    "suggestionsLabel": "#D8DEE9",
+    "suggestionsSecondaryLabel": "#4C566A",
+    "emojiButtonBackground": "#3B4252",
+    "emojiButtonText": "#D8DEE9",
+    "emojiGridText": "#D8DEE9",
+    "clipboardDivider": "#4C566A"
+  },
+  "shape": {
+    "borderRadiusDp": 6,
+    "borderWidthDp": 1,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0,
+    "clipboardDividerHeightDp": 1
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": false
+}

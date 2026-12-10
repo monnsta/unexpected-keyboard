@@ -1,0 +1,42 @@
+{
+  "formatVersion": 1,
+  "id": "jungle",
+  "name": "Jungle",
+  "description": "Migrated from the original Jungle keyboard theme.",
+  "colors": {
+    "keyboardBackground": "#4db6ac",
+    "keyBackground": "#e0f2f1",
+    "keyPressedBackground": "#00695c",
+    "actionKeyBackground": "#b8e3de",
+    "spacebarBackground": "#c3e7e3",
+    "label": "#000000",
+    "activatedLabel": "#ffffff",
+    "lockedLabel": "#64ffda",
+    "subLabel": "#004d40",
+    "borderLeft": "#00f0f0f0",
+    "borderTop": "#00f0f0f0",
+    "borderRight": "#00eeeeee",
+    "borderBottom": "#00eeeeee",
+    "navigationBar": "#4db6ac",
+    "emojiButtonBackground": "#00695c",
+    "emojiButtonText": "#000000",
+    "emojiGridText": "#000000",
+    "clipboardDivider": "#e0f2f1",
+    "pressedLabel": "#000000",
+    "suggestionsBackground": "#4db6ac",
+    "suggestionsLabel": "#000000",
+    "suggestionsSecondaryLabel": "#004d40"
+  },
+  "shape": {
+    "borderRadiusDp": 5,
+    "borderWidthDp": 0,
+    "pressedBorderWidthDp": 0,
+    "actionBorderWidthDp": 0,
+    "spacebarBorderWidthDp": 0
+  },
+  "text": {
+    "secondaryDimming": 0.25,
+    "greyedDimming": 0.5
+  },
+  "lightNavigationBar": true
+}
