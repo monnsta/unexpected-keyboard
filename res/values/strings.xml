@@ -175,13 +175,13 @@
     <string name="pref_settings_backup_export">Export full backup</string>
     <string name="pref_settings_backup_export_summary">Save preferences, layouts, themes, dictionaries, and pinned clipboard text in one file. Keep the backup private.</string>
     <string name="pref_settings_backup_import">Restore full backup</string>
-    <string name="pref_settings_backup_import_summary">Replace this installation's saved settings and app data from a backup. Android's keyboard enablement and selection are managed separately by the system.</string>
+    <string name="pref_settings_backup_import_summary">Replace this device's saved settings and app data from a backup. Keyboard enablement and selection are managed separately by Android.</string>
     <string name="settings_backup_exporting">Creating settings backup…</string>
     <string name="settings_backup_exported">Settings backup exported</string>
     <string name="settings_backup_checking">Checking backup…</string>
     <string name="settings_backup_restoring">Restoring settings backup…</string>
     <string name="settings_backup_restore_title">Replace current app data?</string>
-    <string name="settings_backup_restore_message">This backup will replace the saved settings and app data on this installation, including custom layouts, extra keys, themes and their assets, dictionaries, and pinned clipboard entries. This cannot be undone. Export your current setup first if you might need it.</string>
+    <string name="settings_backup_restore_message">This backup will replace the saved settings and app data on this device, including custom layouts, extra keys, themes and their assets, dictionaries, and pinned clipboard entries. This cannot be undone. Export your current setup first if you might need it.</string>
     <string name="settings_backup_restore">Restore</string>
     <string name="settings_backup_restored">Backup restored. Reopen the keyboard to reload the restored data.</string>
     <string name="settings_backup_error">Settings backup error: %1$s</string>
