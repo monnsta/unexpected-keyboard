@@ -63,6 +63,7 @@ public class KeyValueParserTest
   public void parse_non_macro() throws Exception
   {
     Utils.parse("a:b", KeyValue.makeCharKey('b', "a", 0));
+    Utils.parse(" :cursor_left", KeyValue.getSpecialKeyByName("cursor_left").withSymbol(" "));
     Utils.parse("symbol:abc", str("abc").withSymbol("symbol"));
     Utils.parse("symbol:\\abc", str("abc").withSymbol("symbol"));
     Utils.parse("symbol:a\\bc", str("abc").withSymbol("symbol"));
