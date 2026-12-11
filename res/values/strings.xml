@@ -175,7 +175,7 @@
     <string name="pref_settings_backup_export">Export full backup</string>
     <string name="pref_settings_backup_export_summary">Save preferences, layouts, themes, dictionaries, and pinned clipboard text in one file. Keep the backup private.</string>
     <string name="pref_settings_backup_import">Restore full backup</string>
-    <string name="pref_settings_backup_import_summary">Replace this device's saved settings and app data from a backup. Keyboard enablement and selection are managed separately by Android.</string>
+    <string name="pref_settings_backup_import_summary">Replace the saved settings and app data on this device from a backup. Keyboard enablement and selection are managed separately by Android.</string>
     <string name="settings_backup_exporting">Creating settings backup…</string>
     <string name="settings_backup_exported">Settings backup exported</string>
     <string name="settings_backup_checking">Checking backup…</string>
