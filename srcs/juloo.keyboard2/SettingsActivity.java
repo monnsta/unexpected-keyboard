@@ -19,7 +19,11 @@ public class SettingsActivity extends PreferenceActivity
 {
   private static final int PICK_THEME_IMPORT = 501;
   private static final int PICK_THEME_EXPORT = 502;
+  private static final int PICK_SETTINGS_BACKUP_IMPORT = 503;
+  private static final int PICK_SETTINGS_BACKUP_EXPORT = 504;
   private ListPreference themePackPreference;
+  private boolean skipProtectedPreferenceCopy;
+  private SettingsBackup.PreparedRestore pendingRestore;
   private String exportingThemeId;
   @Override
   public void onCreate(Bundle savedInstanceState)
@@ -81,6 +85,38 @@ public class SettingsActivity extends PreferenceActivity
             intent.setType("application/zip");
             intent.putExtra(Intent.EXTRA_TITLE, exportingThemeId + ".ukt");
             startActivityForResult(intent, PICK_THEME_EXPORT);
+            return true;
+          }
+        });
+
+
+    findPreference("settings_backup_export").setOnPreferenceClickListener(
+        new Preference.OnPreferenceClickListener()
+        {
+          @Override
+          public boolean onPreferenceClick(Preference preference)
+          {
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/zip");
+            intent.putExtra(Intent.EXTRA_TITLE, "unexpected-keyboard-backup.ukbackup");
+            intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            startActivityForResult(intent, PICK_SETTINGS_BACKUP_EXPORT);
+            return true;
+          }
+        });
+
+    findPreference("settings_backup_import").setOnPreferenceClickListener(
+        new Preference.OnPreferenceClickListener()
+        {
+          @Override
+          public boolean onPreferenceClick(Preference preference)
+          {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/zip");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(intent, PICK_SETTINGS_BACKUP_IMPORT);
             return true;
           }
         });
@@ -166,6 +202,16 @@ public class SettingsActivity extends PreferenceActivity
     if (resultCode != RESULT_OK || data == null || data.getData() == null)
       return;
     Uri uri = data.getData();
+    if (requestCode == PICK_SETTINGS_BACKUP_IMPORT)
+    {
+      prepareSettingsRestore(uri);
+      return;
+    }
+    if (requestCode == PICK_SETTINGS_BACKUP_EXPORT)
+    {
+      exportSettingsBackup(uri);
+      return;
+    }
     try
     {
       if (requestCode == PICK_THEME_IMPORT)
@@ -187,6 +233,131 @@ public class SettingsActivity extends PreferenceActivity
     {
       showThemeError(e);
     }
+  }
+
+
+  private void exportSettingsBackup(final Uri uri)
+  {
+    Toast.makeText(this, R.string.settings_backup_exporting, Toast.LENGTH_SHORT).show();
+    new Thread(() ->
+    {
+      try
+      {
+        SettingsBackup.exportToUri(getApplicationContext(), uri);
+        runOnUiThread(() ->
+        {
+          if (!isFinishing())
+            Toast.makeText(this, R.string.settings_backup_exported,
+                Toast.LENGTH_LONG).show();
+        });
+      }
+      catch (final Exception error)
+      {
+        runOnUiThread(() ->
+        {
+          if (!isFinishing())
+            showSettingsBackupError(error);
+        });
+      }
+    }, "settings-backup-export").start();
+  }
+
+  private void prepareSettingsRestore(final Uri uri)
+  {
+    Toast.makeText(this, R.string.settings_backup_checking, Toast.LENGTH_SHORT).show();
+    new Thread(() ->
+    {
+      final SettingsBackup.PreparedRestore prepared;
+      try
+      {
+        prepared = SettingsBackup.prepareRestore(getApplicationContext(), uri);
+      }
+      catch (final Exception error)
+      {
+        runOnUiThread(() ->
+        {
+          if (!isFinishing())
+            showSettingsBackupError(error);
+        });
+        return;
+      }
+
+      runOnUiThread(() ->
+      {
+        if (isFinishing())
+        {
+          prepared.close();
+          return;
+        }
+        pendingRestore = prepared;
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.settings_backup_restore_title)
+            .setMessage(R.string.settings_backup_restore_message)
+            .setNegativeButton(android.R.string.cancel, (dialog, which) ->
+            {
+              prepared.close();
+              pendingRestore = null;
+            })
+            .setPositiveButton(R.string.settings_backup_restore, (dialog, which) ->
+            {
+              pendingRestore = null;
+              restoreSettingsBackup(prepared);
+            })
+            .setOnCancelListener(dialog ->
+            {
+              prepared.close();
+              pendingRestore = null;
+            })
+            .show();
+      });
+    }, "settings-backup-check").start();
+  }
+
+  private void restoreSettingsBackup(final SettingsBackup.PreparedRestore prepared)
+  {
+    Toast.makeText(this, R.string.settings_backup_restoring, Toast.LENGTH_SHORT).show();
+    new Thread(() ->
+    {
+      try
+      {
+        prepared.restore(getApplicationContext());
+        runOnUiThread(() ->
+        {
+          skipProtectedPreferenceCopy = true;
+          Toast.makeText(this, R.string.settings_backup_restored,
+              Toast.LENGTH_LONG).show();
+          finish();
+        });
+      }
+      catch (final Exception error)
+      {
+        runOnUiThread(() ->
+        {
+          if (!isFinishing())
+            showSettingsBackupError(error);
+        });
+      }
+    }, "settings-backup-restore").start();
+  }
+
+  private void showSettingsBackupError(Exception error)
+  {
+    String message = error.getMessage();
+    if (message == null || message.isEmpty())
+      message = error.getClass().getSimpleName();
+    Toast.makeText(this, getString(R.string.settings_backup_error, message),
+        Toast.LENGTH_LONG).show();
+  }
+
+  @Override
+  protected void onDestroy()
+  {
+    if (pendingRestore != null)
+    {
+      pendingRestore.close();
+      pendingRestore = null;
+    }
+    super.onDestroy();
   }
 
   private String getDisplayName(Uri uri)
@@ -221,9 +392,10 @@ public class SettingsActivity extends PreferenceActivity
 
   protected void onStop()
   {
-    DirectBootAwarePreferences
-      .copy_preferences_to_protected_storage(this,
-          getPreferenceManager().getSharedPreferences());
+    if (!skipProtectedPreferenceCopy)
+      DirectBootAwarePreferences
+        .copy_preferences_to_protected_storage(this,
+            getPreferenceManager().getSharedPreferences());
     super.onStop();
   }
 }
