@@ -99,7 +99,7 @@ public class SettingsActivity extends PreferenceActivity
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("application/zip");
-            intent.putExtra(Intent.EXTRA_TITLE, "unexpected-keyboard-backup.ukbackup");
+            intent.putExtra(Intent.EXTRA_TITLE, "unexpected-keyboard-backup.zip");
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
             startActivityForResult(intent, PICK_SETTINGS_BACKUP_EXPORT);
             return true;
@@ -114,7 +114,7 @@ public class SettingsActivity extends PreferenceActivity
           {
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/zip");
+            intent.setType("*/*");
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivityForResult(intent, PICK_SETTINGS_BACKUP_IMPORT);
             return true;
@@ -327,6 +327,7 @@ public class SettingsActivity extends PreferenceActivity
           Toast.makeText(this, R.string.settings_backup_restored,
               Toast.LENGTH_LONG).show();
           finish();
+          android.os.Process.killProcess(android.os.Process.myPid());
         });
       }
       catch (final Exception error)
