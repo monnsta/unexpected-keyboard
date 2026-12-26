@@ -10,6 +10,7 @@ import android.widget.AdapterView;
 import android.widget.BaseAdapter;
 import android.widget.GridView;
 import android.widget.TextView;
+import androidx.emoji2.text.EmojiCompat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -39,6 +40,17 @@ public class EmojiGridView extends GridView
     Emoji.init(context.getResources());
     setOnItemClickListener(this);
     loadLastUsed();
+    EmojiCompat.get().registerInitCallback(new EmojiCompat.InitCallback()
+    {
+      @Override
+      public void onInitialized()
+      {
+        post(() -> {
+          if (getAdapter() instanceof BaseAdapter)
+            ((BaseAdapter)getAdapter()).notifyDataSetChanged();
+        });
+      }
+    });
   }
 
   @Override
@@ -138,7 +150,7 @@ public class EmojiGridView extends GridView
 
     public void setEmoji(Emoji emoji)
     {
-      setText(emoji.kv().getString());
+      setText(EmojiCompat.get().process(emoji.kv().getString()));
     }
   }
 
