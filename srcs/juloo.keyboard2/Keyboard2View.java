@@ -27,6 +27,7 @@ public class Keyboard2View extends View
   implements View.OnTouchListener, Pointers.IPointerEventHandler
 {
   private KeyboardData _keyboard;
+  private final boolean _updatesGlobalModmap;
 
   /** The key holding the shift key is used to set shift state from
       autocapitalisation. */
@@ -78,6 +79,7 @@ public class Keyboard2View extends View
     setOnTouchListener(this);
     int layout_id = (attrs == null) ? 0 :
       attrs.getAttributeResourceValue(null, "layout", 0);
+    _updatesGlobalModmap = layout_id == 0;
     if (layout_id == 0)
       reset();
     else
@@ -120,7 +122,8 @@ public class Keyboard2View extends View
     _keyboard = kw;
     _shift_key = _keyboard.findKeyWithValue(KeyValue.SHIFT);
     _compose_key = _keyboard.findKeyWithValue(KeyValue.COMPOSE);
-    KeyModifier.set_modmap(_keyboard.modmap);
+    if (_updatesGlobalModmap)
+      KeyModifier.set_modmap(_keyboard.modmap);
     reset();
   }
 
